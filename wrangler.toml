@@ -1,0 +1,9 @@
+name = "personhub"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+# 部署前先创建 KV 命名空间，并把 id 替换为真实值：
+# npx wrangler kv namespace create PROFILES
+[[kv_namespaces]]
+binding = "PROFILES"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

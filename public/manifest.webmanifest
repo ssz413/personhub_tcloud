@@ -1,0 +1,19 @@
+{
+  "name": "PersonHub · 个人展示平台",
+  "short_name": "PersonHub",
+  "description": "像搭积木一样搭建你的个人主页，一个链接展示全部的你。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f2e9",
+  "theme_color": "#f6f2e9",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

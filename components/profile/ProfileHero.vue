@@ -1,0 +1,294 @@
+<script setup lang="ts">
+import type { BlockKey, Profile } from '~/types/profile'
+
+const props = defineProps<{ profile: Profile }>()
+const emit = defineEmits<{ (e: 'navigate', block: BlockKey): void }>()
+
+const bg = computed(() => {
+  if (props.profile.coverStyle === 'image' && props.profile.cover) {
+    return { backgroundImage: `url("${props.profile.cover}")` }
+  }
+  return { backgroundImage: props.profile.coverGradient }
+})
+
+const scrim = computed(() => {
+  const o = Math.min(Math.max(props.profile.overlay, 0), 0.8)
+  return `linear-gradient(180deg, rgba(0,0,0,${0.18 + o * 0.4}) 0%, rgba(0,0,0,${0.1 + o * 0.25}) 38%, rgba(0,0,0,0.72) 100%)`
+})
+
+const avatarBg = computed(() => ({ background: props.profile.avatarGradient || 'var(--p-primary)' }))
+
+function onImgError(event: Event) {
+  ;(event.target as HTMLImageElement).style.display = 'none'
+}
+</script>
+
+<template>
+  <div class="hero">
+    <div class="hero-bg" :style="bg" />
+    <div class="hero-scrim" :style="{ background: scrim }" />
+    <div class="hero-texture" />
+
+    <div class="hero-inner">
+      <div class="hero-avatar">
+        <img
+          v-if="profile.avatar"
+          :src="profile.avatar"
+          :alt="profile.name"
+          loading="eager"
+          @error="onImgError"
+        />
+        <span v-else class="hero-avatar-fallback" :style="avatarBg">{{ initials(profile.name) }}</span>
+      </div>
+
+      <p v-if="profile.subtitle" class="hero-kicker">{{ profile.subtitle }}</p>
+      <h1 class="hero-name">{{ profile.name }}</h1>
+      <p class="hero-tagline">{{ profile.tagline }}</p>
+
+      <div class="hero-actions">
+        <button type="button" class="hero-btn is-solid" @click="emit('navigate', 'works')">
+          看看我的作品
+        </button>
+        <button type="button" class="hero-btn is-ghost" @click="emit('navigate', 'contact')">
+          联系我
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="hero-scroll" aria-label="向下滚动" @click="emit('navigate', 'about')">
+      <span>向下滚动</span>
+      <i />
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #fff;
+  padding: 96px 24px 96px;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.02);
+  animation: heroZoom 18s ease-out both;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-texture {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 0.5px, transparent 0.6px);
+  background-size: 5px 5px;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 860px;
+}
+
+.hero-avatar {
+  width: clamp(96px, 11vw, 132px);
+  height: clamp(96px, 11vw, 132px);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 20px 60px -18px rgba(0, 0, 0, 0.7);
+  background: rgba(255, 255, 255, 0.12);
+  animation: riseIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-avatar-fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--p-font);
+  font-size: clamp(32px, 4vw, 44px);
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+.hero-kicker {
+  margin: 26px 0 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  animation: riseIn 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-name {
+  margin: 18px 0 0;
+  font-family: var(--p-font);
+  font-size: clamp(46px, 9vw, 104px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  animation: riseIn 0.8s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-tagline {
+  margin: 20px 0 0;
+  max-width: 660px;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+  animation: riseIn 0.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 34px;
+  animation: riseIn 0.8s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-btn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.hero-btn:hover {
+  transform: translateY(-2px);
+}
+
+.hero-btn.is-solid {
+  background: #fff;
+  color: #1b1712;
+  border: 1px solid #fff;
+}
+
+.hero-btn.is-solid:hover {
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.hero-btn.is-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.hero-btn.is-ghost:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.hero-scroll i {
+  display: block;
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+  animation: scrollCue 2.2s ease-in-out infinite;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroZoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes scrollCue {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleY(0.6);
+    transform-origin: top;
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 88px 18px 88px;
+  }
+  .hero-tagline {
+    font-size: 15px;
+  }
+  .hero-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .hero-btn {
+    width: 100%;
+  }
+}
+</style>

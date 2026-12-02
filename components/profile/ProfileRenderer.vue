@@ -1,0 +1,725 @@
+<script setup lang="ts">
+import type { BlockKey, Profile, ShowcaseCard } from '~/types/profile'
+
+const props = defineProps<{ profile: Profile; preview?: boolean }>()
+
+const ALL_BLOCKS: BlockKey[] = ['hero', 'about', 'experience', 'works', 'links', 'interests', 'contact']
+
+const styleVars = computed(() => themeStyle(props.profile.theme))
+const visibleBlocks = computed<BlockKey[]>(() => {
+  const order = props.profile.blockOrder?.length ? props.profile.blockOrder : ALL_BLOCKS
+  const merged = [...order.filter((key) => ALL_BLOCKS.includes(key))]
+  ALL_BLOCKS.forEach((key) => {
+    if (!merged.includes(key)) merged.push(key)
+  })
+  return merged.filter((key) => !props.profile.hiddenBlocks?.includes(key))
+})
+const nonHeroBlocks = computed(() => visibleBlocks.value.filter((key) => key !== 'hero'))
+const year = new Date().getFullYear()
+
+const activeBlock = ref<BlockKey>('')
+const progress = ref(0)
+const tocOpen = ref(false)
+const selected = ref<{ card: ShowcaseCard; kind: 'experience' | 'works' } | null>(null)
+
+function numberOf(key: BlockKey): number {
+  return nonHeroBlocks.value.indexOf(key) + 1
+}
+
+function navigate(key: BlockKey) {
+  tocOpen.value = false
+  if (key === 'hero') {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+  const el = document.getElementById(`block-${key}`)
+  if (!el) return
+  const top = el.getBoundingClientRect().top + window.scrollY - 66
+  window.scrollTo({ top, behavior: 'smooth' })
+}
+
+function onScroll() {
+  const doc = document.documentElement
+  const max = doc.scrollHeight - window.innerHeight
+  progress.value = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0
+
+  let current: BlockKey = ''
+  for (const key of nonHeroBlocks.value) {
+    const el = document.getElementById(`block-${key}`)
+    if (el && el.getBoundingClientRect().top <= 150) current = key
+  }
+  activeBlock.value = current
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape') return
+  if (selected.value) selected.value = null
+  else if (tocOpen.value) tocOpen.value = false
+}
+
+function openCard(payload: { card: ShowcaseCard; kind: 'experience' | 'works' }) {
+  selected.value = payload
+}
+
+function coverStyle(card: ShowcaseCard) {
+  return {
+    backgroundImage: card.cover ? `url("${card.cover}"), ${card.gradient}` : card.gradient
+  }
+}
+
+watch(selected, (value) => {
+  if (!import.meta.client) return
+  document.body.style.overflow = value ? 'hidden' : ''
+})
+
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('keydown', onKeydown)
+  onScroll()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('keydown', onKeydown)
+  document.body.style.overflow = ''
+})
+</script>
+
+<template>
+  <div class="profile-root" :class="{ 'is-preview': preview }" :style="styleVars">
+    <div class="scroll-progress" :style="{ width: `${progress}%` }" />
+
+    <nav class="p-nav">
+      <div class="nav-inner">
+        <button type="button" class="nav-brand" @click="navigate('hero')">
+          <span class="brand-mark" :style="{ background: profile.avatarGradient }">
+            {{ initials(profile.name) }}
+          </span>
+          <span class="brand-name">{{ profile.name }}</span>
+        </button>
+
+        <div class="nav-links">
+          <button
+            v-for="key in nonHeroBlocks"
+            :key="key"
+            type="button"
+            class="nav-link"
+            :class="{ 'is-active': activeBlock === key }"
+            @click="navigate(key)"
+          >
+            {{ BLOCK_LABEL[key] }}
+          </button>
+        </div>
+
+        <a v-if="!preview" href="/studio" class="nav-cta">搭建我的主页</a>
+        <button v-else type="button" class="nav-cta" @click="navigate('hero')">预览中</button>
+      </div>
+    </nav>
+
+    <main class="p-main">
+      <section v-if="visibleBlocks.includes('hero')" id="block-hero">
+        <ProfileHero :profile="profile" @navigate="navigate" />
+      </section>
+
+      <section
+        v-for="key in nonHeroBlocks"
+        :id="`block-${key}`"
+        :key="key"
+        class="p-sec"
+        :class="{ 'is-alt': key === 'works' || key === 'interests' }"
+      >
+        <ProfileAbout v-if="key === 'about'" :profile="profile" :index="numberOf(key)" />
+        <ProfileShowcase
+          v-else-if="key === 'experience'"
+          :profile="profile"
+          kind="experience"
+          :index="numberOf(key)"
+          @select="openCard"
+        />
+        <ProfileShowcase
+          v-else-if="key === 'works'"
+          :profile="profile"
+          kind="works"
+          :index="numberOf(key)"
+          @select="openCard"
+        />
+        <ProfileLinks v-else-if="key === 'links'" :profile="profile" :index="numberOf(key)" />
+        <ProfileInterests v-else-if="key === 'interests'" :profile="profile" :index="numberOf(key)" />
+        <ProfileContact v-else-if="key === 'contact'" :profile="profile" :index="numberOf(key)" />
+      </section>
+    </main>
+
+    <footer class="p-footer">
+      <div class="p-section-inner footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark small" :style="{ background: profile.avatarGradient }">
+            {{ initials(profile.name) }}
+          </span>
+          <div>
+            <strong>{{ profile.name }}</strong>
+            <small>© {{ year }} · {{ profile.subtitle || 'Personal Hub' }}</small>
+          </div>
+        </div>
+        <div class="footer-right">
+          <a v-if="!preview" class="footer-link" href="/studio">也用 PersonHub 搭建我的主页 →</a>
+          <span v-if="!profile.removeBranding" class="made">由 PersonHub 创建</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 移动端目录 -->
+    <button
+      type="button"
+      class="toc-fab"
+      :class="{ 'is-open': tocOpen }"
+      aria-label="打开页面目录"
+      @click="tocOpen = !tocOpen"
+    >
+      <span class="toc-bars"><i /><i /><i /></span>
+      <span>目录</span>
+    </button>
+
+    <Transition name="fade">
+      <div v-if="tocOpen" class="toc-mask" @click="tocOpen = false" />
+    </Transition>
+    <Transition name="toc">
+      <div v-if="tocOpen" class="toc-panel">
+        <p class="toc-title">页面目录</p>
+        <button
+          v-for="(key, i) in nonHeroBlocks"
+          :key="key"
+          type="button"
+          class="toc-item"
+          :class="{ 'is-active': activeBlock === key }"
+          @click="navigate(key)"
+        >
+          <span class="toc-index">{{ String(i + 1).padStart(2, '0') }}</span>
+          {{ BLOCK_LABEL[key] }}
+        </button>
+        <button type="button" class="toc-item toc-top" @click="navigate('hero')">回到顶部 ↑</button>
+      </div>
+    </Transition>
+
+    <!-- 作品详情抽屉 -->
+    <Transition name="fade">
+      <div v-if="selected" class="drawer-mask" @click="selected = null" />
+    </Transition>
+    <Transition name="drawer">
+      <aside v-if="selected" class="drawer" role="dialog" aria-modal="true">
+        <button type="button" class="drawer-close" aria-label="关闭" @click="selected = null">×</button>
+        <div class="drawer-cover" :style="coverStyle(selected.card)">
+          <span v-if="selected.card.tag" class="drawer-tag">{{ selected.card.tag }}</span>
+        </div>
+        <div class="drawer-body">
+          <p class="drawer-kicker">
+            {{ selected.kind === 'experience' ? '职业履历' : '作品 / 项目' }}
+            <template v-if="selected.card.period"> · {{ selected.card.period }}</template>
+          </p>
+          <h3>{{ selected.card.title }}</h3>
+          <p v-if="selected.card.subtitle" class="drawer-sub">{{ selected.card.subtitle }}</p>
+          <p class="drawer-desc">{{ selected.card.description }}</p>
+          <div class="drawer-detail">{{ selected.card.detail }}</div>
+          <a
+            v-if="selected.card.link"
+            class="drawer-link"
+            :href="selected.card.link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            访问项目 ↗
+          </a>
+        </div>
+      </aside>
+    </Transition>
+  </div>
+</template>
+
+<style scoped>
+.profile-root {
+  min-height: 100vh;
+  background: var(--p-bg);
+  color: var(--p-text);
+  font-family: var(--p-font);
+  position: relative;
+  overflow-x: hidden;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  z-index: 80;
+  background: var(--p-primary);
+  transition: width 0.1s linear;
+}
+
+.p-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: var(--p-nav);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--p-border);
+}
+
+.nav-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px clamp(16px, 4vw, 40px);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 999px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark.small {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
+}
+
+.brand-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--p-text);
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.nav-link {
+  position: relative;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--p-muted);
+  transition: color 0.18s ease, background 0.18s ease;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  color: var(--p-text);
+  background: var(--p-soft);
+}
+
+.nav-link.is-active {
+  color: var(--p-primary);
+  font-weight: 600;
+}
+
+.nav-cta {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--p-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p-text);
+  white-space: nowrap;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.nav-cta:hover {
+  border-color: var(--p-primary);
+  background: var(--p-soft);
+}
+
+.p-sec {
+  padding: var(--p-section) 0;
+  scroll-margin-top: 66px;
+}
+
+.p-sec.is-alt {
+  background: var(--p-surface);
+  border-top: 1px solid var(--p-border);
+  border-bottom: 1px solid var(--p-border);
+}
+
+.p-footer {
+  padding: 34px 0 40px;
+  border-top: 1px solid var(--p-border);
+  background: var(--p-bg);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-brand strong {
+  display: block;
+  font-size: 14px;
+  color: var(--p-text);
+}
+
+.footer-brand small {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--p-faint);
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.footer-link {
+  font-size: 12px;
+  color: var(--p-muted);
+  border-bottom: 1px solid var(--p-border);
+  padding-bottom: 1px;
+}
+
+.footer-link:hover {
+  color: var(--p-primary);
+  border-color: currentColor;
+}
+
+.made {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--p-faint);
+  text-transform: uppercase;
+}
+
+/* ---------- TOC ---------- */
+.toc-fab {
+  display: none;
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 90;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--p-primary);
+  color: var(--p-bg);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--p-shadow);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.toc-fab:active {
+  transform: scale(0.96);
+}
+
+.toc-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.toc-bars i {
+  display: block;
+  width: 14px;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.toc-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
+}
+
+.toc-panel {
+  position: fixed;
+  right: 14px;
+  bottom: 78px;
+  z-index: 89;
+  width: 220px;
+  padding: 14px;
+  border-radius: var(--p-radius);
+  background: var(--p-surface-strong);
+  border: 1px solid var(--p-border);
+  box-shadow: var(--p-shadow);
+}
+
+.toc-title {
+  margin: 2px 8px 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--p-faint);
+}
+
+.toc-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--p-text);
+  text-align: left;
+  transition: background 0.16s ease;
+}
+
+.toc-item:hover {
+  background: var(--p-soft);
+}
+
+.toc-item.is-active {
+  color: var(--p-primary);
+  font-weight: 600;
+}
+
+.toc-index {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--p-faint);
+}
+
+.toc-top {
+  margin-top: 4px;
+  border-top: 1px solid var(--p-border);
+  padding-top: 11px;
+  color: var(--p-muted);
+  font-size: 12px;
+}
+
+/* ---------- drawer ---------- */
+.drawer-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(12, 10, 8, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  width: min(480px, 92vw);
+  overflow-y: auto;
+  background: var(--p-bg);
+  border-left: 1px solid var(--p-border);
+  box-shadow: -30px 0 80px -40px rgba(0, 0, 0, 0.6);
+}
+
+.drawer-close {
+  position: sticky;
+  top: 14px;
+  margin-left: calc(100% - 54px);
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+}
+
+.drawer-cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  margin-top: -52px;
+  background-size: cover, cover;
+  background-position: center;
+}
+
+.drawer-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.4));
+}
+
+.drawer-tag {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  z-index: 1;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #241f19;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.drawer-body {
+  padding: 26px clamp(20px, 5vw, 34px) 44px;
+}
+
+.drawer-kicker {
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--p-faint);
+}
+
+.drawer-body h3 {
+  margin: 0 0 6px;
+  font-family: var(--p-font);
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.2;
+  color: var(--p-text);
+}
+
+.drawer-sub {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--p-accent);
+}
+
+.drawer-desc {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--p-text);
+  opacity: 0.9;
+}
+
+.drawer-detail {
+  padding: 18px 20px;
+  border-radius: var(--p-radius-sm);
+  background: var(--p-surface);
+  border: 1px solid var(--p-border);
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--p-muted);
+  white-space: pre-wrap;
+}
+
+.drawer-link {
+  display: inline-flex;
+  margin-top: 22px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--p-primary);
+  color: var(--p-bg);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- transitions ---------- */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.toc-enter-active,
+.toc-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toc-enter-from,
+.toc-leave-to {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+}
+
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  transform: translateX(100%);
+}
+
+@media (max-width: 900px) {
+  .nav-links {
+    display: none;
+  }
+  .nav-cta {
+    margin-left: auto;
+  }
+  .toc-fab {
+    display: flex;
+  }
+  .drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 88vh;
+    border-left: none;
+    border-top: 1px solid var(--p-border);
+    border-radius: 24px 24px 0 0;
+  }
+  .drawer-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    margin-left: 0;
+    z-index: 3;
+  }
+  .drawer-cover {
+    margin-top: 0;
+    aspect-ratio: 16 / 9;
+  }
+  .drawer-enter-from,
+  .drawer-leave-to {
+    transform: translateY(100%);
+  }
+}
+</style>

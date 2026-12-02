@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PersonHub">
+  <rect width="64" height="64" rx="15" fill="#1b1712"/>
+  <rect x="13" y="15" width="23" height="14" rx="4" fill="#f6f2e9"/>
+  <rect x="13" y="35" width="13" height="14" rx="4" fill="#8b8274"/>
+  <rect x="30" y="35" width="21" height="14" rx="4" fill="#e4572e"/>
+</svg>
