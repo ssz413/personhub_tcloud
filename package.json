@@ -2,6 +2,7 @@
   "name": "personhub",
   "private": true,
   "type": "module",
+  "packageManager": "npm@11.19.1",
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
