@@ -8,4 +8,4 @@ enabled = true
 # npx wrangler kv namespace create PROFILES
 [[kv_namespaces]]
 binding = "PROFILES"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "b91a53493e894f67bb3dcbd17ad47f95"
