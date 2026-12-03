@@ -1,5 +1,5 @@
 export default defineNuxtConfig({
-  compatibilityDate: '2025-01-01',
+  compatibilityDate: "2025-07-17",
   devtools: { enabled: false },
   css: ['~/assets/css/main.css', '~/assets/css/profile.css', '~/assets/css/studio.css'],
   app: {
@@ -25,7 +25,8 @@ export default defineNuxtConfig({
     }
   },
   nitro: {
-    preset: process.env.NITRO_PRESET || 'cloudflare-pages',
+    preset: "cloudflare_module",
+    cloudflare: { deployConfig: true, nodeCompat: true },
     storage: {
       profiles: {
         driver: 'cloudflare-kv-binding',
