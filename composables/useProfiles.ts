@@ -2,7 +2,11 @@ import type { Profile } from '~/types/profile'
 import { mockProfiles, recommendedUsernames } from '~/data/mockProfiles'
 import { deepClone } from '~/utils/content'
 
-const DRAFT_KEY = 'personhub.draft.v1'
+const DRAFT_PREFIX = 'personhub.draft.v2'
+
+function draftKey(username: string): string {
+  return `${DRAFT_PREFIX}:${username}`
+}
 
 function fallbackProfile(username: string): Profile {
   return mockProfiles[username] ?? mockProfiles.linzhi
@@ -46,18 +50,18 @@ export function useProfiles() {
   }
 
   function saveDraft(profile: Profile) {
-    if (!import.meta.client) return
+    if (!import.meta.client || !profile.username) return
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(profile))
+      localStorage.setItem(draftKey(profile.username), JSON.stringify(profile))
     } catch {
       /* ignore */
     }
   }
 
-  function loadDraft(): Profile | null {
-    if (!import.meta.client) return null
+  function loadDraft(username: string): Profile | null {
+    if (!import.meta.client || !username) return null
     try {
-      const raw = localStorage.getItem(DRAFT_KEY)
+      const raw = localStorage.getItem(draftKey(username))
       if (!raw) return null
       return JSON.parse(raw) as Profile
     } catch {
@@ -65,9 +69,9 @@ export function useProfiles() {
     }
   }
 
-  function clearDraft() {
-    if (!import.meta.client) return
-    localStorage.removeItem(DRAFT_KEY)
+  function clearDraft(username: string) {
+    if (!import.meta.client || !username) return
+    localStorage.removeItem(draftKey(username))
   }
 
   return {
