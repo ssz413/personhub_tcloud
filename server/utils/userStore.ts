@@ -5,7 +5,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const PASSWORD_MIN = 8
 export const PASSWORD_MAX = 72
 const SESSION_TTL = 1000 * 60 * 60 * 24 * 30
-const PBKDF2_ITERATIONS = 120_000
+const PBKDF2_ITERATIONS = 100_000
 
 const RESERVED_USERNAMES = new Set([
   ...Object.keys(mockProfiles),
