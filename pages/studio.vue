@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { BlockKey, Profile } from '~/types/profile'
 import { BLOCKS } from '~/utils/theme'
+import { createBlankProfile } from '~/utils/content'
 
 useHead({ title: 'Studio · 搭建我的主页 | PersonHub' })
+definePageMeta({ middleware: 'auth' })
 
-const route = useRoute()
-const { fetchProfile, publishProfile, deleteProfile, loadDraft, saveDraft, clearDraft } =
-  useProfiles()
+const { user: authUser, ensureSession, logout } = useAuth()
+const { fetchProfile, publishProfile, loadDraft, saveDraft, clearDraft } = useProfiles()
 
 const draft = ref<Profile | null>(null)
 const ready = ref(false)
@@ -58,9 +59,19 @@ function normalize(profile: Profile): Profile {
 }
 
 onMounted(async () => {
-  const requested = typeof route.query.u === 'string' ? route.query.u : ''
-  const localDraft = requested ? null : loadDraft()
-  const source = localDraft ?? (await fetchProfile(requested || 'linzhi'))
+  const current = await ensureSession()
+  if (!current) {
+    await navigateTo('/login?redirect=/studio', { replace: true })
+    return
+  }
+
+  const localDraft = loadDraft(current.username)
+  const remote = localDraft ?? (await fetchProfile(current.username))
+  const source =
+    remote && remote.username === current.username
+      ? remote
+      : createBlankProfile(current.username, current.name)
+
   draft.value = normalize(source)
   savedAt.value = draft.value.updatedAt
     ? new Date(draft.value.updatedAt).toLocaleTimeString('zh-CN', { hour12: false })
@@ -172,23 +183,35 @@ function exportJson() {
 
 async function resetDemo() {
   if (!draft.value) return
-  if (!window.confirm('确定要重置所有编辑内容吗？这会同时清除云端已发布的数据。')) return
+  if (!window.confirm('确定要重置所有编辑内容吗？这会清除当前主页的全部内容。')) return
   const username = draft.value.username
+  const name = draft.value.name
   ready.value = false
-  clearDraft()
+  clearDraft(username)
+
+  const fresh = normalize(createBlankProfile(username, name || username))
   try {
-    await deleteProfile(username)
+    const saved = await publishProfile(deepClone(fresh))
+    draft.value = saved
+    saveDraft(saved)
+    showToast('已重置并同步到云端')
   } catch {
-    /* 云端删除失败时仍重置本地草稿 */
+    draft.value = fresh
+    saveDraft(fresh)
+    showToast('已重置本地内容，发布后可同步到云端')
   }
-  const fresh = normalize(await fetchProfile(username))
-  draft.value = fresh
+
   savedAt.value = ''
   saveState.value = 'idle'
   await nextTick()
   ready.value = true
   sendProfile()
-  showToast('已重置为示例数据')
+}
+
+async function onLogout() {
+  if (!window.confirm('确定要退出登录吗？未发布的草稿会保留在本地。')) return
+  await logout()
+  await navigateTo('/login', { replace: true })
 }
 </script>
 
@@ -206,6 +229,12 @@ async function resetDemo() {
         </div>
 
         <div class="top-right">
+          <div class="account-chip">
+            <a class="account-mail" href="/account" :title="authUser?.email">
+              {{ authUser?.email || '账号设置' }}
+            </a>
+            <button type="button" class="account-quit" @click="onLogout">退出</button>
+          </div>
           <span class="save-state" :class="saveState">
             <i class="save-dot" />
             {{ saveText }}
@@ -443,6 +472,41 @@ async function resetDemo() {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.account-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.account-mail {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.account-mail:hover {
+  color: var(--accent);
+}
+
+.account-quit {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.account-quit:hover {
+  background: var(--paper-2);
+  color: var(--ink);
 }
 
 .save-state {
@@ -719,6 +783,9 @@ async function resetDemo() {
   .sidebar {
     width: 360px;
   }
+  .account-mail {
+    max-width: 110px;
+  }
 }
 
 @media (max-width: 860px) {
@@ -741,6 +808,9 @@ async function resetDemo() {
 
 @media (max-width: 560px) {
   .view-link {
+    display: none;
+  }
+  .account-chip {
     display: none;
   }
   .studio-top {

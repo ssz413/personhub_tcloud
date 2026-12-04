@@ -3,6 +3,7 @@ import type { Profile } from '~/types/profile'
 import { mockProfiles, recommendedUsernames } from '~/data/mockProfiles'
 
 const { fetchRecommendedProfiles } = useProfiles()
+const { user, ensureSession } = useAuth()
 
 const fallbackProfiles = recommendedUsernames
   .map((name) => mockProfiles[name])
@@ -20,6 +21,7 @@ const profiles = computed<Profile[]>(() =>
 
 onMounted(() => {
   refresh()
+  ensureSession()
 })
 
 const audiences = ['创作者 / KOL', '个体商店', '企业团队', '职场人', '学生', '自由职业者', '摄影师', '独立开发者']
@@ -109,8 +111,14 @@ const features = [
           <a href="#explore">推荐主页</a>
         </nav>
         <div class="header-actions">
-          <a class="header-login" href="#explore">看看示例</a>
-          <a class="btn btn-primary btn-sm" href="/studio">进入 Studio</a>
+          <template v-if="user">
+            <a class="header-login" href="/account">{{ user.email }}</a>
+            <a class="btn btn-primary btn-sm" href="/studio">进入 Studio</a>
+          </template>
+          <template v-else>
+            <a class="header-login" href="/login">登录</a>
+            <a class="btn btn-primary btn-sm" href="/register">免费注册</a>
+          </template>
         </div>
       </div>
     </header>
@@ -129,7 +137,9 @@ const features = [
             像搭积木一样搭建个人主页，把职业履历、作品项目、社交媒体、兴趣标签和联系方式聚合到一个由你定义的入口。
           </p>
           <div class="hero-actions">
-            <a class="btn btn-accent" href="/studio">搭建我的主页</a>
+            <a class="btn btn-accent" :href="user ? '/studio' : '/register'">
+              {{ user ? '继续搭建我的主页' : '免费注册，搭建我的主页' }}
+            </a>
             <a class="btn btn-ghost" href="#explore">看看别人怎么展示</a>
           </div>
           <div class="hero-stats">
@@ -327,8 +337,10 @@ const features = [
           <p class="cta-eyebrow">YOUR OWN PAGES</p>
           <h2>像搭积木一样，<br />搭出你的个人主页。</h2>
           <p class="cta-desc">不需要写代码，不需要设计基础。选一个主题，填上你的故事，然后发布。</p>
-          <a class="btn btn-accent" href="/studio">开始搭建 — 免费</a>
-          <p class="cta-note">无需注册即可体验 · 草稿保存在本地，发布后由 PersonHub 云端托管</p>
+          <a class="btn btn-accent" :href="user ? '/studio' : '/register'">
+            {{ user ? '进入 Studio' : '免费注册，开始搭建' }}
+          </a>
+          <p class="cta-note">邮箱注册 · 一个账号管理你的主页与密码 · 内容由 PersonHub 云端托管</p>
         </div>
       </div>
     </section>

@@ -6,14 +6,6 @@ const emit = defineEmits<{ (e: 'reset'): void; (e: 'export'): void }>()
 
 const profile = props.profile
 
-function onUsernameInput(event: Event) {
-  const value = (event.target as HTMLInputElement).value
-  profile.username = value
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, '')
-    .slice(0, 24)
-}
-
 function toggleBranding() {
   profile.removeBranding = !profile.removeBranding
 }
@@ -28,11 +20,12 @@ function toggleBranding() {
     <p class="editor-tip">子域名决定你主页的链接。SEO 信息会自动写入页面标题与 Meta 描述。</p>
 
     <div class="field">
-      <label>子域名 <span class="field-hint">支持小写字母、数字与连字符</span></label>
-      <div class="url-field">
+      <label>主页地址 <span class="field-hint">与登录账号绑定</span></label>
+      <div class="url-field readonly">
         <span>personhub.site/u/</span>
-        <input :value="profile.username" placeholder="yourname" @input="onUsernameInput" />
+        <strong>{{ profile.username }}</strong>
       </div>
+      <p class="field-hint">用户名在注册时确定，不能在此修改。</p>
     </div>
 
     <div class="field">
@@ -91,6 +84,22 @@ function toggleBranding() {
 </template>
 
 <style scoped>
+.url-field.readonly {
+  background: var(--paper-2);
+}
+
+.url-field.readonly strong {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px 10px 2px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .data-actions {
   display: flex;
   gap: 8px;

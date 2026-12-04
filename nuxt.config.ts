@@ -1,7 +1,12 @@
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-17",
   devtools: { enabled: false },
-  css: ['~/assets/css/main.css', '~/assets/css/profile.css', '~/assets/css/studio.css'],
+  css: [
+    '~/assets/css/main.css',
+    '~/assets/css/profile.css',
+    '~/assets/css/studio.css',
+    '~/assets/css/auth.css'
+  ],
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
@@ -31,12 +36,20 @@ export default defineNuxtConfig({
       profiles: {
         driver: 'cloudflare-kv-binding',
         binding: 'PROFILES'
+      },
+      users: {
+        driver: 'cloudflare-kv-binding',
+        binding: 'USERS'
       }
     },
     devStorage: {
       profiles: {
         driver: 'fs',
         base: './.data/profiles'
+      },
+      users: {
+        driver: 'fs',
+        base: './.data/users'
       }
     }
   },

@@ -9,3 +9,9 @@ enabled = true
 [[kv_namespaces]]
 binding = "PROFILES"
 id = "b91a53493e894f67bb3dcbd17ad47f95"
+
+# 用户与登录会话存储
+# npx wrangler kv namespace create USERS
+[[kv_namespaces]]
+binding = "USERS"
+id = "REPLACE_WITH_USERS_KV_NAMESPACE_ID"

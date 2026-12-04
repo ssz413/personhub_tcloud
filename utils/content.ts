@@ -1,4 +1,5 @@
-import type { InterestTag, PlatformKey, ShowcaseCard, SocialLink } from '~/types/profile'
+import type { InterestTag, PlatformKey, Profile, ShowcaseCard, SocialLink } from '~/types/profile'
+import { TEMPLATES, TEMPLATE_HERO } from '~/utils/theme'
 
 export const GRADIENTS = [
   'linear-gradient(135deg, #e8b27a 0%, #d97a4c 48%, #8f3d2c 100%)',
@@ -121,5 +122,45 @@ export function createInterest(partial: Partial<InterestTag> = {}): InterestTag 
     color: '#e4572e',
     weight: 3,
     ...partial
+  }
+}
+
+const ALL_BLOCKS = ['hero', 'about', 'experience', 'works', 'links', 'interests', 'contact'] as const
+
+/** 新账号或重置时使用的空白主页 */
+export function createBlankProfile(username: string, name: string): Profile {
+  const theme = TEMPLATES.find((item) => item.key === 'editorial')!.theme
+  return {
+    username,
+    name: name || username,
+    tagline: '',
+    subtitle: '',
+    avatar: '',
+    avatarGradient: GRADIENTS[3],
+    cover: '',
+    coverStyle: 'gradient',
+    coverGradient: TEMPLATE_HERO.editorial.cover,
+    overlay: 0.18,
+    about: '',
+    experiences: [],
+    works: [],
+    links: [],
+    interests: [],
+    contact: {
+      email: '',
+      phone: '',
+      address: '',
+      wechat: '',
+      showEmail: false,
+      showPhone: false,
+      showAddress: false,
+      showWechat: false
+    },
+    theme: { ...theme },
+    seo: { title: '', description: '' },
+    blockOrder: [...ALL_BLOCKS],
+    hiddenBlocks: [],
+    removeBranding: false,
+    updatedAt: new Date().toISOString()
   }
 }
