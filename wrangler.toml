@@ -14,4 +14,4 @@ id = "b91a53493e894f67bb3dcbd17ad47f95"
 # npx wrangler kv namespace create USERS
 [[kv_namespaces]]
 binding = "USERS"
-id = "REPLACE_WITH_USERS_KV_NAMESPACE_ID"
+id = "db20c158ff4348198326ba521ab1ec20"
