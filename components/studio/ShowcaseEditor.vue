@@ -105,10 +105,12 @@ function move(index: number, delta: number) {
           <label>外部链接 <span class="field-hint">可选</span></label>
           <input v-model="item.link" class="input" placeholder="https://..." />
         </div>
-        <div class="field">
-          <label>封面图片 URL <span class="field-hint">留空使用渐变封面</span></label>
-          <input v-model="item.cover" class="input" placeholder="https://..." />
-        </div>
+        <StudioImageField
+          v-model="item.cover"
+          label="封面图片"
+          hint="留空使用渐变封面"
+          aspect="wide"
+        />
         <div class="field">
           <label>封面渐变</label>
           <div class="swatches">

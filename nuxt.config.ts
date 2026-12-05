@@ -40,6 +40,10 @@ export default defineNuxtConfig({
       users: {
         driver: 'cloudflare-kv-binding',
         binding: 'USERS'
+      },
+      uploads: {
+        driver: 'cloudflare-r2-binding',
+        binding: 'UPLOADS'
       }
     },
     devStorage: {
@@ -50,6 +54,10 @@ export default defineNuxtConfig({
       users: {
         driver: 'fs',
         base: './.data/users'
+      },
+      uploads: {
+        driver: 'fs',
+        base: './.data/uploads'
       }
     }
   },

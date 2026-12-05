@@ -15,3 +15,10 @@ id = "b91a53493e894f67bb3dcbd17ad47f95"
 [[kv_namespaces]]
 binding = "USERS"
 id = "db20c158ff4348198326ba521ab1ec20"
+
+# 图片上传存储（R2 免费额度：10GB 存储 / 每月 100 万次写入 / 1000 万次读取）
+# 部署前先在控制台创建 bucket（名称需与下面一致），或执行：
+# npx wrangler r2 bucket create personhub-uploads
+[[r2_buckets]]
+binding = "UPLOADS"
+bucket_name = "personhub-uploads"

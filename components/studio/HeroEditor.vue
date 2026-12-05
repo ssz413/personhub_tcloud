@@ -37,10 +37,12 @@ const profile = props.profile
       <input v-model="profile.subtitle" class="input" placeholder="例如：独立品牌设计师 · 上海" />
     </div>
 
-    <div class="field">
-      <label>头像图片 URL <span class="field-hint">留空使用渐变头像</span></label>
-      <input v-model="profile.avatar" class="input" placeholder="https://..." />
-    </div>
+    <StudioImageField
+      v-model="profile.avatar"
+      label="头像图片"
+      hint="留空使用渐变头像"
+      aspect="square"
+    />
 
     <div class="field">
       <label>头像渐变</label>
@@ -78,10 +80,13 @@ const profile = props.profile
       </div>
     </div>
 
-    <div v-if="profile.coverStyle === 'image'" class="field">
-      <label>背景图片 URL</label>
-      <input v-model="profile.cover" class="input" placeholder="https://..." />
-    </div>
+    <StudioImageField
+      v-if="profile.coverStyle === 'image'"
+      v-model="profile.cover"
+      label="背景图片"
+      hint="建议使用横向图片"
+      aspect="wide"
+    />
 
     <div class="field">
       <label>背景渐变</label>
