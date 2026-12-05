@@ -171,8 +171,10 @@ const zh = {
       eyebrow: '推荐主页',
       titleLine1: '看看他们',
       titleLine2: '怎么展示自己。',
-      desc: '四个真实的示例主页，覆盖设计师、开发者、摄影师与产品经理。点击任意一张，预览完整的单页叙事。',
-      more: '查看主页 →'
+      desc: '五个真实的示例主页，覆盖设计师、开发者、摄影师、产品经理与动效设计师。其中带 PRO 标记的示例开启了动效包。',
+      more: '查看主页 →',
+      proBadge: 'PRO',
+      proNote: 'PRO 示例已开启动效包，滚动浏览即可感受。'
     },
     cta: {
       eyebrow: 'YOUR OWN PAGES',
@@ -286,6 +288,7 @@ const zh = {
     tabs: {
       content: '内容',
       theme: '主题',
+      motion: '动效',
       settings: '设置'
     },
     devices: {
@@ -475,6 +478,26 @@ const zh = {
       fonts: '字体方案',
       density: '密度',
       radius: '圆角'
+    },
+    motion: {
+      heading: '动效包',
+      pro: 'PRO',
+      tip: '让主页更有节奏感。所有动效都会尊重系统的「减少动态效果」设置。',
+      proNote: 'Pro 功能 · 内测期间可免费体验，计费上线后将作为订阅权益。',
+      presetsLabel: '预设组合',
+      effectsLabel: '细节开关',
+      custom: '自定义',
+      presets: {
+        none: { label: '关闭', desc: '保持静态，加载最快' },
+        subtle: { label: '轻盈', desc: '滚动渐显与卡片悬浮' },
+        cinematic: { label: '电影感', desc: '视差、文字与滚动动效全开' }
+      },
+      effects: {
+        scrollReveal: { label: '滚动渐显', hint: '区块进入视口时淡入上移' },
+        heroParallax: { label: '首屏视差', hint: '滚动时背景缓慢移动' },
+        textReveal: { label: '文字逐字显现', hint: '首屏姓名逐字浮现' },
+        hoverLift: { label: '悬浮抬升', hint: '卡片悬停时轻微抬升' }
+      }
     }
   },
   auth: {

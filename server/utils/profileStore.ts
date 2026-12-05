@@ -1,5 +1,6 @@
-import type { BlockKey, Profile } from '~/types/profile'
+import type { BlockKey, MotionConfig, MotionPreset, Profile } from '~/types/profile'
 import { mockProfiles, recommendedUsernames } from '~/data/mockProfiles'
+import { DEFAULT_MOTION } from '~/utils/motion'
 
 const USERNAME_PATTERN = /^[a-z0-9-]{1,24}$/
 const BLOCK_KEYS: BlockKey[] = ['hero', 'about', 'experience', 'works', 'links', 'interests', 'contact']
@@ -25,11 +26,17 @@ function profileKey(username: string): string {
   return `profile:${username}`
 }
 
+/** 兼容旧数据：缺少动效配置时补全默认值 */
+function withDefaults(profile: Profile): Profile {
+  return { ...profile, motion: profile.motion ?? { ...DEFAULT_MOTION } }
+}
+
 export async function readProfile(username: string): Promise<Profile | null> {
   const storage = useStorage('profiles')
   const stored = await storage.getItem<Profile>(profileKey(username))
-  if (stored && typeof stored === 'object') return stored
-  return mockProfiles[username] ?? null
+  if (stored && typeof stored === 'object') return withDefaults(stored)
+  const mock = mockProfiles[username]
+  return mock ? withDefaults(mock) : null
 }
 
 export async function writeProfile(profile: Profile): Promise<Profile> {
@@ -51,6 +58,22 @@ export async function readRecommendedProfiles(): Promise<Profile[]> {
 
 function text(value: unknown, max: number, fallback = ''): string {
   return typeof value === 'string' ? value.slice(0, max) : fallback
+}
+
+const MOTION_PRESET_KEYS: MotionPreset[] = ['none', 'subtle', 'cinematic', 'custom']
+
+function sanitizeMotion(value: unknown): MotionConfig {
+  const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
+  const preset = MOTION_PRESET_KEYS.includes(raw.preset as MotionPreset)
+    ? (raw.preset as MotionPreset)
+    : 'none'
+  return {
+    preset,
+    heroParallax: Boolean(raw.heroParallax),
+    scrollReveal: Boolean(raw.scrollReveal),
+    hoverLift: Boolean(raw.hoverLift),
+    textReveal: Boolean(raw.textReveal)
+  }
 }
 
 export function sanitizeProfile(input: unknown): Profile | null {
@@ -92,6 +115,7 @@ export function sanitizeProfile(input: unknown): Profile | null {
       title: text(seo.title, 80),
       description: text(seo.description, 200)
     },
+    motion: sanitizeMotion(raw.motion),
     blockOrder: BLOCK_KEYS.filter((key) => profile.blockOrder?.includes(key)),
     hiddenBlocks: BLOCK_KEYS.filter((key) => hidden.includes(key)),
     removeBranding: Boolean(raw.removeBranding),

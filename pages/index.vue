@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Profile } from '~/types/profile'
 import { mockProfiles, recommendedUsernames } from '~/data/mockProfiles'
+import { hasMotion } from '~/utils/motion'
 
 const { fetchRecommendedProfiles } = useProfiles()
 const { user, ensureSession } = useAuth()
@@ -268,6 +269,7 @@ const aiTags = computed(() => tm<string[]>('landing.features.visual.aiTags'))
             :href="`/u/${profile.username}`"
           >
             <div class="tile-cover" :style="{ backgroundImage: profile.coverGradient }">
+              <span v-if="hasMotion(profile)" class="tile-pro">{{ t('landing.explore.proBadge') }}</span>
               <span class="tile-initial">{{ initials(profile.name) }}</span>
               <span class="tile-theme" :style="{ background: profile.theme.primary }" />
             </div>
@@ -292,6 +294,7 @@ const aiTags = computed(() => tm<string[]>('landing.features.visual.aiTags'))
             </div>
           </a>
         </div>
+        <p class="explore-note">{{ t('landing.explore.proNote') }}</p>
       </div>
     </section>
 
@@ -1122,7 +1125,7 @@ const aiTags = computed(() => tm<string[]>('landing.features.visual.aiTags'))
 
 .profile-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
 }
 
@@ -1156,6 +1159,29 @@ const aiTags = computed(() => tm<string[]>('landing.features.visual.aiTags'))
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.3));
+}
+
+.tile-pro {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1b1712;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.explore-note {
+  margin: 18px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
 }
 
 .tile-initial {

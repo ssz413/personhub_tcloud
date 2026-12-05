@@ -1,4 +1,5 @@
 import type { InterestTag, PlatformKey, Profile, ShowcaseCard, SocialLink } from '~/types/profile'
+import { DEFAULT_MOTION } from '~/utils/motion'
 import { TEMPLATES, TEMPLATE_HERO } from '~/utils/theme'
 
 export const GRADIENTS = [
@@ -158,6 +159,7 @@ export function createBlankProfile(username: string, name: string): Profile {
     },
     theme: { ...theme },
     seo: { title: '', description: '' },
+    motion: { ...DEFAULT_MOTION },
     blockOrder: [...ALL_BLOCKS],
     hiddenBlocks: [],
     removeBranding: false,

@@ -13,6 +13,16 @@ export type Density = 'compact' | 'comfortable' | 'spacious'
 
 export type TemplateKey = 'editorial' | 'midnight' | 'ocean' | 'forest' | 'blush'
 
+export type MotionPreset = 'none' | 'subtle' | 'cinematic' | 'custom'
+
+export interface MotionConfig {
+  preset: MotionPreset
+  heroParallax: boolean
+  scrollReveal: boolean
+  hoverLift: boolean
+  textReveal: boolean
+}
+
 export type PlatformKey =
   | 'x'
   | 'instagram'
@@ -100,6 +110,7 @@ export interface Profile {
   contact: ContactInfo
   theme: ThemeConfig
   seo: SeoConfig
+  motion?: MotionConfig
   blockOrder: BlockKey[]
   hiddenBlocks: BlockKey[]
   removeBranding: boolean

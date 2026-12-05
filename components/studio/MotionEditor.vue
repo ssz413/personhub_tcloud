@@ -1,0 +1,191 @@
+<script setup lang="ts">
+import type { MotionConfig, MotionPreset, Profile } from '~/types/profile'
+import {
+  DEFAULT_MOTION,
+  detectMotionPreset,
+  MOTION_EFFECTS,
+  MOTION_PRESETS
+} from '~/utils/motion'
+
+const props = defineProps<{ profile: Profile }>()
+const { t } = useI18n()
+
+type MotionEffectKey = Exclude<keyof MotionConfig, 'preset'>
+
+const motion = computed(() => props.profile.motion ?? DEFAULT_MOTION)
+const activePreset = computed(() => detectMotionPreset(motion.value))
+const effectKeys = MOTION_EFFECTS
+
+function ensureMotion(): MotionConfig {
+  if (!props.profile.motion) {
+    props.profile.motion = { ...DEFAULT_MOTION }
+  }
+  return props.profile.motion
+}
+
+function applyPreset(key: Exclude<MotionPreset, 'custom'>) {
+  const preset = MOTION_PRESETS.find((item) => item.key === key)
+  if (!preset) return
+  Object.assign(ensureMotion(), { preset: key }, preset.effects)
+}
+
+function isEffectOn(key: MotionEffectKey): boolean {
+  return Boolean(motion.value[key])
+}
+
+function toggleEffect(key: MotionEffectKey) {
+  const target = ensureMotion()
+  target[key] = !target[key]
+  target.preset = detectMotionPreset(target)
+}
+</script>
+
+<template>
+  <div class="editor-panel">
+    <div class="editor-heading">
+      <h3>{{ t('editors.motion.heading') }}</h3>
+      <span class="motion-pro">{{ t('editors.motion.pro') }}</span>
+    </div>
+    <p class="editor-tip">{{ t('editors.motion.tip') }}</p>
+    <p class="motion-pro-note">{{ t('editors.motion.proNote') }}</p>
+
+    <div class="field">
+      <label>
+        {{ t('editors.motion.presetsLabel') }}
+        <span v-if="activePreset === 'custom'" class="field-hint">{{ t('editors.motion.custom') }}</span>
+      </label>
+      <div class="motion-presets">
+        <button
+          v-for="preset in MOTION_PRESETS"
+          :key="preset.key"
+          type="button"
+          class="motion-preset"
+          :class="{ 'is-active': activePreset === preset.key }"
+          @click="applyPreset(preset.key)"
+        >
+          <strong>{{ t(`editors.motion.presets.${preset.key}.label`) }}</strong>
+          <small>{{ t(`editors.motion.presets.${preset.key}.desc`) }}</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>{{ t('editors.motion.effectsLabel') }}</label>
+      <div class="motion-effects">
+        <div v-for="key in effectKeys" :key="key" class="motion-row">
+          <div class="motion-row-text">
+            <strong>{{ t(`editors.motion.effects.${key}.label`) }}</strong>
+            <small>{{ t(`editors.motion.effects.${key}.hint`) }}</small>
+          </div>
+          <button
+            type="button"
+            class="toggle"
+            :class="{ 'is-on': isEffectOn(key) }"
+            :aria-label="t(`editors.motion.effects.${key}.label`)"
+            @click="toggleEffect(key)"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.motion-pro {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.motion-pro-note {
+  margin: -4px 0 16px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px dashed rgba(228, 87, 46, 0.35);
+  background: rgba(228, 87, 46, 0.05);
+  font-size: 10.5px;
+  line-height: 1.65;
+  color: var(--accent);
+}
+
+.motion-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.motion-preset {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  text-align: left;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.motion-preset:hover {
+  border-color: var(--line-strong);
+}
+
+.motion-preset.is-active {
+  border-color: var(--accent);
+  background: rgba(228, 87, 46, 0.04);
+  box-shadow: 0 0 0 2px rgba(228, 87, 46, 0.12);
+}
+
+.motion-preset strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.motion-preset small {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+.motion-effects {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.motion-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.motion-row:last-child {
+  border-bottom: none;
+}
+
+.motion-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.motion-row-text strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.motion-row-text small {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+</style>

@@ -1,9 +1,18 @@
 <script setup lang="ts">
 import type { BlockKey, Profile } from '~/types/profile'
+import { hasMotion, motionOf } from '~/utils/motion'
 
 const props = defineProps<{ profile: Profile }>()
 const emit = defineEmits<{ (e: 'navigate', block: BlockKey): void }>()
 const { t } = useI18n()
+
+const motion = computed(() => motionOf(props.profile))
+const animated = computed(() => hasMotion(props.profile))
+const parallaxEnabled = computed(() => motion.value.heroParallax)
+const textRevealEnabled = computed(() => motion.value.textReveal)
+const nameChars = computed(() => [...props.profile.name])
+const parallax = ref(0)
+let rafId = 0
 
 const bg = computed(() => {
   if (props.profile.coverStyle === 'image' && props.profile.cover) {
@@ -22,10 +31,48 @@ const avatarBg = computed(() => ({ background: props.profile.avatarGradient || '
 function onImgError(event: Event) {
   ;(event.target as HTMLImageElement).style.display = 'none'
 }
+
+function onParallaxScroll() {
+  if (rafId) return
+  rafId = requestAnimationFrame(() => {
+    rafId = 0
+    parallax.value = Math.min(window.scrollY * 0.22, window.innerHeight)
+  })
+}
+
+function setupParallax() {
+  if (!import.meta.client) return
+  window.removeEventListener('scroll', onParallaxScroll)
+  if (!parallaxEnabled.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    parallax.value = 0
+    return
+  }
+  window.addEventListener('scroll', onParallaxScroll, { passive: true })
+  onParallaxScroll()
+}
+
+onMounted(() => {
+  setupParallax()
+})
+
+watch(parallaxEnabled, () => setupParallax())
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onParallaxScroll)
+  if (rafId) cancelAnimationFrame(rafId)
+})
 </script>
 
 <template>
-  <div class="hero">
+  <div
+    class="hero"
+    :class="{
+      'is-animated': animated,
+      'is-parallax': parallaxEnabled,
+      'has-text-reveal': textRevealEnabled
+    }"
+    :style="{ '--hero-parallax': `${parallax}px` }"
+  >
     <div class="hero-bg" :style="bg" />
     <div class="hero-scrim" :style="{ background: scrim }" />
     <div class="hero-texture" />
@@ -43,7 +90,17 @@ function onImgError(event: Event) {
       </div>
 
       <p v-if="profile.subtitle" class="hero-kicker">{{ profile.subtitle }}</p>
-      <h1 class="hero-name">{{ profile.name }}</h1>
+      <h1 class="hero-name">
+        <template v-if="textRevealEnabled">
+          <span
+            v-for="(char, index) in nameChars"
+            :key="index"
+            class="hero-char"
+            :style="{ animationDelay: `${index * 45}ms` }"
+          >{{ char === ' ' ? '\u00A0' : char }}</span>
+        </template>
+        <template v-else>{{ profile.name }}</template>
+      </h1>
       <p class="hero-tagline">{{ profile.tagline }}</p>
 
       <div class="hero-actions">
@@ -87,7 +144,61 @@ function onImgError(event: Event) {
   background-size: cover;
   background-position: center;
   transform: scale(1.02);
+}
+
+.hero.is-animated .hero-bg {
   animation: heroZoom 18s ease-out both;
+}
+
+.hero.is-parallax .hero-bg {
+  animation: none;
+  transform: translate3d(0, var(--hero-parallax, 0px), 0) scale(1.1);
+  will-change: transform;
+}
+
+.hero-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em);
+  animation: charRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero.has-text-reveal .hero-name {
+  animation: none;
+}
+
+.hero.has-text-reveal .hero-tagline {
+  animation: textFade 0.9s 0.4s both;
+}
+
+@keyframes charRise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes textFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-char {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero.has-text-reveal .hero-tagline {
+    animation: none;
+  }
 }
 
 .hero-scrim {
@@ -123,6 +234,9 @@ function onImgError(event: Event) {
   border: 3px solid rgba(255, 255, 255, 0.65);
   box-shadow: 0 20px 60px -18px rgba(0, 0, 0, 0.7);
   background: rgba(255, 255, 255, 0.12);
+}
+
+.hero.is-animated .hero-avatar {
   animation: riseIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -155,6 +269,9 @@ function onImgError(event: Event) {
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+
+.hero.is-animated .hero-kicker {
   animation: riseIn 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -166,6 +283,9 @@ function onImgError(event: Event) {
   line-height: 1.02;
   letter-spacing: -0.03em;
   text-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.hero.is-animated .hero-name {
   animation: riseIn 0.8s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -176,6 +296,9 @@ function onImgError(event: Event) {
   line-height: 1.85;
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+}
+
+.hero.is-animated .hero-tagline {
   animation: riseIn 0.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -185,6 +308,9 @@ function onImgError(event: Event) {
   justify-content: center;
   gap: 12px;
   margin-top: 34px;
+}
+
+.hero.is-animated .hero-actions {
   animation: riseIn 0.8s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -245,6 +371,9 @@ function onImgError(event: Event) {
   width: 1px;
   height: 34px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+}
+
+.hero.is-animated .hero-scroll i {
   animation: scrollCue 2.2s ease-in-out infinite;
 }
 

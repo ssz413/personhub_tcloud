@@ -198,8 +198,10 @@ const en: Messages = {
       eyebrow: 'Featured pages',
       titleLine1: 'See how they',
       titleLine2: 'present themselves.',
-      desc: 'Four real example pages covering a designer, a developer, a photographer and a product manager. Click any card to preview the full one-page narrative.',
-      more: 'View page →'
+      desc: 'Five real example pages covering a designer, a developer, a photographer, a product manager and a motion designer. The one marked PRO has the motion pack enabled.',
+      more: 'View page →',
+      proBadge: 'PRO',
+      proNote: 'The PRO example has the motion pack enabled — scroll through it to feel the difference.'
     },
     cta: {
       eyebrow: 'YOUR OWN PAGES',
@@ -313,6 +315,7 @@ const en: Messages = {
     tabs: {
       content: 'Content',
       theme: 'Theme',
+      motion: 'Motion',
       settings: 'Settings'
     },
     devices: {
@@ -502,6 +505,26 @@ const en: Messages = {
       fonts: 'Font',
       density: 'Density',
       radius: 'Radius'
+    },
+    motion: {
+      heading: 'Motion pack',
+      pro: 'PRO',
+      tip: 'Give your page more rhythm. Every effect respects the system “reduce motion” setting.',
+      proNote: 'Pro feature · free to try during the beta. It will become a subscription benefit when billing launches.',
+      presetsLabel: 'Preset combinations',
+      effectsLabel: 'Fine-tune effects',
+      custom: 'Custom',
+      presets: {
+        none: { label: 'Off', desc: 'Stay static and load fastest' },
+        subtle: { label: 'Subtle', desc: 'Scroll reveal and card lift' },
+        cinematic: { label: 'Cinematic', desc: 'Parallax, text and scroll effects all on' }
+      },
+      effects: {
+        scrollReveal: { label: 'Scroll reveal', hint: 'Sections fade and rise as they enter the viewport' },
+        heroParallax: { label: 'Hero parallax', hint: 'The background drifts slowly while scrolling' },
+        textReveal: { label: 'Text reveal', hint: 'The hero name appears character by character' },
+        hoverLift: { label: 'Hover lift', hint: 'Cards lift slightly on hover' }
+      }
     }
   },
   auth: {

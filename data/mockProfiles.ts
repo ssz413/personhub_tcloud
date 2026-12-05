@@ -464,7 +464,116 @@ export const mockProfiles: Record<string, Profile> = {
     hiddenBlocks: [],
     removeBranding: false,
     updatedAt: '2026-11-29T12:30:00.000Z'
+  },
+
+  luyao: {
+    username: 'luyao',
+    name: '陆遥',
+    tagline: '让页面动起来，也让人停下来。',
+    subtitle: '动效设计师 · 上海',
+    avatar: '',
+    avatarGradient: GRADIENTS[1],
+    cover: '',
+    coverStyle: 'gradient',
+    coverGradient: 'linear-gradient(145deg, #1c2a3a 0%, #10202c 55%, #0a1218 100%)',
+    overlay: 0.2,
+    about:
+      '我是陆遥，一名动效与交互设计师。过去六年，我帮品牌把「想说的话」变成可以被感受到的节奏。\n\n我相信动效不是装饰，而是**信息的第二层语言**：什么时候出现、以什么速度移动、在哪里停下，都会改变一个人对页面的理解。好的动效应该让人几乎察觉不到，却让整个体验更顺。\n\n现在我独立接项目，也在做一组关于「滚动叙事」的实验。',
+    experiences: [
+      createCard({
+        title: '独立动效设计',
+        subtitle: 'Motion / Interaction',
+        period: '2022 — 至今',
+        description: '为品牌官网、产品发布与数字展览提供动效方向、原型与最终实现。',
+        detail:
+          '服务过 20 多个品牌与产品团队，从概念分镜到前端落地全程参与。擅长用克制的位移、透明度与节奏建立高级感，同时守住性能预算。',
+        tag: '动效设计',
+        gradient: GRADIENTS[1]
+      }),
+      createCard({
+        title: '某创意技术团队',
+        subtitle: '动效负责人',
+        period: '2019 — 2022',
+        description: '负责数字体验项目的动效系统与交互原型，协作前端完成上线。',
+        detail:
+          '主导 8 个品牌数字体验项目，建立团队内部的动效规范与性能基线。其中一个项目获得区域数字设计奖项。',
+        tag: '交互',
+        gradient: GRADIENTS[5]
+      })
+    ],
+    works: [
+      createCard({
+        title: '「潮汐」品牌官网',
+        subtitle: '滚动叙事与首屏动效',
+        period: '2024',
+        description: '用一条缓慢移动的海平线，把一次品牌升级讲成一段可以滚动的时间。',
+        detail:
+          '从分镜、原型到前端实现全程参与。首屏采用视差与逐字显现，内容区使用分段渐显，在保持 LCP 的同时让页面有呼吸感。',
+        tag: '品牌官网',
+        gradient: GRADIENTS[1],
+        link: 'https://example.com/tide'
+      }),
+      createCard({
+        title: '「回声」数字展览',
+        subtitle: '互动装置与网页体验',
+        period: '2023',
+        description: '观众的声音被转译成缓慢扩散的波纹，在屏幕与空间之间来回。',
+        detail:
+          '负责交互逻辑与视觉动效，使用 WebGL 与轻量音频分析。展览期间累计超过 2.6 万人次体验。',
+        tag: '数字展览',
+        gradient: GRADIENTS[2]
+      }),
+      createCard({
+        title: '动效规范手册',
+        subtitle: 'Design System Motion',
+        period: '2022',
+        description: '把「什么时候该动」写成一套团队可以复用的判断标准。',
+        detail:
+          '整理了 12 种基础动效、时长曲线与降级策略，被三个产品团队采用。手册强调：动效首先服务于理解，其次才是表达。',
+        tag: '设计系统',
+        gradient: GRADIENTS[4]
+      })
+    ],
+    links: [
+      createLink({ platform: 'website', label: '动效作品集', url: 'https://example.com/motion' }),
+      createLink({ platform: 'instagram', label: 'Instagram · 动效日记', url: 'https://example.com/instagram' }),
+      createLink({ platform: 'x', label: 'X / Twitter', url: 'https://example.com/x' }),
+      createLink({ platform: 'email', label: '项目合作', url: 'mailto:hi@luyao.design' })
+    ],
+    interests: [
+      createInterest({ name: '动效设计', weight: 5, color: '#5eead4' }),
+      createInterest({ name: '滚动叙事', weight: 5, color: '#d9ff57' }),
+      createInterest({ name: '交互原型', weight: 4, color: '#7aa2f7' }),
+      createInterest({ name: '字体排印', weight: 3, color: '#c0a36e' }),
+      createInterest({ name: '电子音乐', weight: 3, color: '#9d7bd8' })
+    ],
+    contact: {
+      email: 'hi@luyao.design',
+      phone: '',
+      address: '上海市静安区',
+      wechat: 'luyao_motion',
+      showEmail: true,
+      showPhone: false,
+      showAddress: false,
+      showWechat: true
+    },
+    theme: { ...midnight },
+    seo: {
+      title: '陆遥 · 动效设计师',
+      description: '让页面动起来，也让人停下来。品牌官网、滚动叙事与交互动效设计。'
+    },
+    motion: {
+      preset: 'cinematic',
+      heroParallax: true,
+      scrollReveal: true,
+      hoverLift: true,
+      textReveal: true
+    },
+    blockOrder: [...ALL_BLOCKS],
+    hiddenBlocks: [],
+    removeBranding: false,
+    updatedAt: '2026-12-04T09:15:00.000Z'
   }
 }
 
-export const recommendedUsernames = ['linzhi', 'chenyu', 'momo', 'zhouqi']
+export const recommendedUsernames = ['linzhi', 'luyao', 'chenyu', 'momo', 'zhouqi']

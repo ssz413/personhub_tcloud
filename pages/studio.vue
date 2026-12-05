@@ -2,6 +2,7 @@
 import type { BlockKey, Profile } from '~/types/profile'
 import { BLOCKS } from '~/utils/theme'
 import { createBlankProfile } from '~/utils/content'
+import { DEFAULT_MOTION } from '~/utils/motion'
 
 const { t, locale } = useI18n()
 
@@ -14,7 +15,7 @@ const { fetchProfile, publishProfile, loadDraft, saveDraft, clearDraft } = usePr
 const draft = ref<Profile | null>(null)
 const ready = ref(false)
 const publishing = ref(false)
-const tab = ref<'content' | 'theme' | 'settings'>('content')
+const tab = ref<'content' | 'theme' | 'motion' | 'settings'>('content')
 const selectedBlock = ref<BlockKey>('hero')
 const device = ref<'desktop' | 'tablet' | 'mobile'>('desktop')
 const saveState = ref<'idle' | 'saving' | 'saved'>('idle')
@@ -26,9 +27,10 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined
 let previewTimer: ReturnType<typeof setTimeout> | undefined
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 
-const tabs = computed<{ key: 'content' | 'theme' | 'settings'; label: string }[]>(() => [
+const tabs = computed<{ key: 'content' | 'theme' | 'motion' | 'settings'; label: string }[]>(() => [
   { key: 'content', label: t('studio.tabs.content') },
   { key: 'theme', label: t('studio.tabs.theme') },
+  { key: 'motion', label: t('studio.tabs.motion') },
   { key: 'settings', label: t('studio.tabs.settings') }
 ])
 
@@ -65,6 +67,7 @@ function normalize(profile: Profile): Profile {
     if (!next.blockOrder.includes(block.key)) next.blockOrder.push(block.key)
   })
   if (!next.hiddenBlocks) next.hiddenBlocks = []
+  if (!next.motion) next.motion = { ...DEFAULT_MOTION }
   return next
 }
 
@@ -317,6 +320,8 @@ async function onLogout() {
             </template>
 
             <StudioThemeEditor v-else-if="tab === 'theme'" :profile="draft" />
+
+            <StudioMotionEditor v-else-if="tab === 'motion'" :profile="draft" />
 
             <StudioSettingsEditor
               v-else

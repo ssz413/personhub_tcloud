@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BlockKey, Profile, ShowcaseCard } from '~/types/profile'
+import { motionOf } from '~/utils/motion'
 
 const props = defineProps<{ profile: Profile; preview?: boolean }>()
 
@@ -18,6 +19,47 @@ const visibleBlocks = computed<BlockKey[]>(() => {
 })
 const nonHeroBlocks = computed(() => visibleBlocks.value.filter((key) => key !== 'hero'))
 const year = new Date().getFullYear()
+
+const motion = computed(() => motionOf(props.profile))
+const motionReady = ref(false)
+let revealObserver: IntersectionObserver | null = null
+
+function prefersReducedMotion(): boolean {
+  return import.meta.client && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function teardownReveal() {
+  revealObserver?.disconnect()
+  revealObserver = null
+  motionReady.value = false
+  if (!import.meta.client) return
+  document
+    .querySelectorAll('.profile-root [data-reveal].is-visible')
+    .forEach((el) => el.classList.remove('is-visible'))
+}
+
+function setupReveal() {
+  if (!import.meta.client) return
+  teardownReveal()
+  if (!motion.value.scrollReveal || prefersReducedMotion()) return
+  if (typeof IntersectionObserver === 'undefined') return
+  motionReady.value = true
+  nextTick(() => {
+    const root = document.querySelector('.profile-root')
+    if (!root) return
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.classList.add('is-visible')
+          revealObserver?.unobserve(entry.target)
+        })
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+    )
+    root.querySelectorAll('[data-reveal]').forEach((el) => revealObserver?.observe(el))
+  })
+}
 
 const activeBlock = ref<BlockKey>('')
 const progress = ref(0)
@@ -78,17 +120,32 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeydown)
   onScroll()
+  setupReveal()
 })
+
+watch(
+  () => [motion.value.scrollReveal, nonHeroBlocks.value.join(',')],
+  () => setupReveal()
+)
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKeydown)
   document.body.style.overflow = ''
+  teardownReveal()
 })
 </script>
 
 <template>
-  <div class="profile-root" :class="{ 'is-preview': preview }" :style="styleVars">
+  <div
+    class="profile-root"
+    :class="{
+      'is-preview': preview,
+      'motion-reveal': motionReady && motion.scrollReveal,
+      'motion-lift': motion.hoverLift
+    }"
+    :style="styleVars"
+  >
     <div class="scroll-progress" :style="{ width: `${progress}%` }" />
 
     <nav class="p-nav">
@@ -129,6 +186,7 @@ onBeforeUnmount(() => {
         :id="`block-${key}`"
         :key="key"
         class="p-sec"
+        data-reveal
         :class="{ 'is-alt': key === 'works' || key === 'interests' }"
       >
         <ProfileAbout v-if="key === 'about'" :profile="profile" :index="numberOf(key)" />
@@ -153,7 +211,7 @@ onBeforeUnmount(() => {
     </main>
 
     <footer class="p-footer">
-      <div class="p-section-inner footer-inner">
+      <div class="p-section-inner footer-inner" data-reveal>
         <div class="footer-brand">
           <span class="brand-mark small" :style="{ background: profile.avatarGradient }">
             {{ initials(profile.name) }}
@@ -245,6 +303,43 @@ onBeforeUnmount(() => {
   font-family: var(--p-font);
   position: relative;
   overflow-x: hidden;
+}
+
+/* ---------- motion pack ---------- */
+.profile-root.motion-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.profile-root.motion-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.profile-root.motion-lift :deep(.card:hover),
+.profile-root.motion-lift :deep(.link:hover),
+.profile-root.motion-lift :deep(.contact-card:hover),
+.profile-root.motion-lift :deep(.tag:hover) {
+  transform: translateY(-8px) scale(1.008);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-root.motion-reveal [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .profile-root.motion-lift :deep(.card:hover),
+  .profile-root.motion-lift :deep(.link:hover),
+  .profile-root.motion-lift :deep(.contact-card:hover),
+  .profile-root.motion-lift :deep(.tag:hover) {
+    transform: none;
+  }
 }
 
 .scroll-progress {
