@@ -4,6 +4,7 @@ import { mockProfiles, recommendedUsernames } from '~/data/mockProfiles'
 
 const { fetchRecommendedProfiles } = useProfiles()
 const { user, ensureSession } = useAuth()
+const { t, tm } = useI18n()
 
 const fallbackProfiles = recommendedUsernames
   .map((name) => mockProfiles[name])
@@ -24,73 +25,31 @@ onMounted(() => {
   ensureSession()
 })
 
-const audiences = ['创作者 / KOL', '个体商店', '企业团队', '职场人', '学生', '自由职业者', '摄影师', '独立开发者']
-const philosophy = [
-  {
-    num: '01',
-    title: '策展，而非发布',
-    desc: '核心动作是「选择展示什么、如何排列」，而不是被算法推着持续生产内容。每个区块，都是一件展品。'
-  },
-  {
-    num: '02',
-    title: '单页叙事，而非多页跳转',
-    desc: '访客只需要滚动一次，就能完成「认识一个人」的叙事体验。桌面锚点导航，移动端悬浮目录。'
-  },
-  {
-    num: '03',
-    title: '零社交压力',
-    desc: '不显示粉丝数、访客数、在线状态，也没有即时通讯。只保留邮件、预约这类低压力联系方式。'
-  },
-  {
-    num: '04',
-    title: '用户即业主',
-    desc: '布局、色彩、字体、模块顺序，100% 由你定义。平台只提供画布和工具，不干预内容呈现。'
-  }
-]
-const features = [
-  {
+const audiences = computed(() => tm<string[]>('landing.audiences'))
+const philosophy = computed(() =>
+  tm<{ title: string; desc: string }[]>('landing.philosophy.items').map((item, index) => ({
+    ...item,
+    num: String(index + 1).padStart(2, '0')
+  }))
+)
+
+const FEATURE_TAGS = ['STUDIO', 'BLOCKS', 'THEMES', 'LAYOUT', 'AI', 'PUBLISH']
+const FEATURE_VISUALS = ['studio', 'blocks', 'themes', 'drag', 'ai', 'publish']
+
+const features = computed(() =>
+  tm<{ title: string; desc: string }[]>('landing.features.items').map((item, index) => ({
+    ...item,
     span: 'wide',
-    tag: 'STUDIO',
-    title: '所见即所得的工作台',
-    desc: '左侧编辑、右侧实时预览。一键切换桌面、平板、手机视图，改动自动保存，不怕丢失。',
-    visual: 'studio'
-  },
-  {
-    span: 'wide',
-    tag: 'BLOCKS',
-    title: '7 个可自由组合的区块',
-    desc: '首屏、关于我、职业履历、作品项目、链接聚合、兴趣标签、联系我。像搭积木一样组合。',
-    visual: 'blocks'
-  },
-  {
-    span: 'wide',
-    tag: 'THEMES',
-    title: '5 套精选主题',
-    desc: '从暖白编辑到深夜霓虹。主色、辅色、文字色、背景色，以及字体与密度都可调整。',
-    visual: 'themes'
-  },
-  {
-    span: 'wide',
-    tag: 'LAYOUT',
-    title: '拖拽即可排序',
-    desc: '哪个区块先出现、哪个暂时隐藏，由你决定。访客看到的是你精心编排后的叙事顺序。',
-    visual: 'drag'
-  },
-  {
-    span: 'wide',
-    tag: 'AI',
-    title: 'AI 助手，帮你提炼标签',
-    desc: '根据你的内容生成兴趣标签建议，帮你更快找到表达自己的关键词，也可以随时手动修改。',
-    visual: 'ai'
-  },
-  {
-    span: 'wide',
-    tag: 'PUBLISH',
-    title: '一个链接，随处分享',
-    desc: '自动生成 SEO 标题与描述，支持 PWA 添加到主屏幕。发布后即可把链接放进任何平台。',
-    visual: 'publish'
-  }
-]
+    tag: FEATURE_TAGS[index],
+    visual: FEATURE_VISUALS[index]
+  }))
+)
+
+const studioRows = computed(() => tm<string[]>('landing.features.visual.studioRows'))
+const blocksChips = computed(() => tm<string[]>('landing.features.visual.blocksChips'))
+const themeSwatches = computed(() => tm<string[]>('landing.features.visual.themeSwatches'))
+const dragRows = computed(() => tm<string[]>('landing.features.visual.dragRows'))
+const aiTags = computed(() => tm<string[]>('landing.features.visual.aiTags'))
 </script>
 
 <template>
@@ -106,18 +65,19 @@ const features = [
           <span class="logo-text">Person<em>Hub</em></span>
         </a>
         <nav class="header-nav">
-          <a href="#philosophy">产品理念</a>
-          <a href="#features">功能</a>
-          <a href="#explore">推荐主页</a>
+          <a href="#philosophy">{{ t('landing.nav.philosophy') }}</a>
+          <a href="#features">{{ t('landing.nav.features') }}</a>
+          <a href="#explore">{{ t('landing.nav.explore') }}</a>
         </nav>
         <div class="header-actions">
+          <SiteLocaleSwitcher />
           <template v-if="user">
             <a class="header-login" href="/account">{{ user.email }}</a>
-            <a class="btn btn-primary btn-sm" href="/studio">进入 Studio</a>
+            <a class="btn btn-primary btn-sm" href="/studio">{{ t('landing.header.studio') }}</a>
           </template>
           <template v-else>
-            <a class="header-login" href="/login">登录</a>
-            <a class="btn btn-primary btn-sm" href="/register">免费注册</a>
+            <a class="header-login" href="/login">{{ t('common.login') }}</a>
+            <a class="btn btn-primary btn-sm" href="/register">{{ t('common.register') }}</a>
           </template>
         </div>
       </div>
@@ -128,24 +88,24 @@ const features = [
       <div class="hero-glow" />
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">以个体为中心的内容聚合平台</p>
+          <p class="eyebrow">{{ t('landing.hero.eyebrow') }}</p>
           <h1>
-            一个链接，<br />
-            <span class="highlight">展示全部的你。</span>
+            {{ t('landing.hero.titleLine1') }}<br />
+            <span class="highlight">{{ t('landing.hero.titleLine2') }}</span>
           </h1>
           <p class="hero-desc">
-            像搭积木一样搭建个人主页，把职业履历、作品项目、社交媒体、兴趣标签和联系方式聚合到一个由你定义的入口。
+            {{ t('landing.hero.desc') }}
           </p>
           <div class="hero-actions">
             <a class="btn btn-accent" :href="user ? '/studio' : '/register'">
-              {{ user ? '继续搭建我的主页' : '免费注册，搭建我的主页' }}
+              {{ user ? t('landing.hero.ctaUser') : t('landing.hero.ctaGuest') }}
             </a>
-            <a class="btn btn-ghost" href="#explore">看看别人怎么展示</a>
+            <a class="btn btn-ghost" href="#explore">{{ t('landing.hero.ghost') }}</a>
           </div>
           <div class="hero-stats">
-            <div><strong>7</strong><span>可组合展示区块</span></div>
-            <div><strong>5</strong><span>精选主题模板</span></div>
-            <div><strong>1</strong><span>页面讲完你的故事</span></div>
+            <div><strong>{{ t('landing.hero.stat1Value') }}</strong><span>{{ t('landing.hero.stat1Label') }}</span></div>
+            <div><strong>{{ t('landing.hero.stat2Value') }}</strong><span>{{ t('landing.hero.stat2Label') }}</span></div>
+            <div><strong>{{ t('landing.hero.stat3Value') }}</strong><span>{{ t('landing.hero.stat3Label') }}</span></div>
           </div>
         </div>
 
@@ -153,7 +113,7 @@ const features = [
           <div class="profile-card card-back" />
           <div class="profile-card card-main">
             <div class="card-cover">
-              <span class="card-badge">推荐主页</span>
+              <span class="card-badge">{{ t('landing.hero.cardBadge') }}</span>
             </div>
             <div class="card-body">
               <div class="card-avatar">林知</div>
@@ -171,9 +131,9 @@ const features = [
               </div>
             </div>
           </div>
-          <div class="float-chip chip-a">履历</div>
-          <div class="float-chip chip-b">作品</div>
-          <div class="float-chip chip-c">兴趣</div>
+          <div class="float-chip chip-a">{{ t('landing.hero.cardChipExperience') }}</div>
+          <div class="float-chip chip-b">{{ t('landing.hero.cardChipWorks') }}</div>
+          <div class="float-chip chip-c">{{ t('landing.hero.cardChipInterests') }}</div>
         </div>
       </div>
 
@@ -194,11 +154,11 @@ const features = [
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="eyebrow">设计哲学</p>
-            <h2>不是又一个<br />社交网络。</h2>
+            <p class="eyebrow">{{ t('landing.philosophy.eyebrow') }}</p>
+            <h2>{{ t('landing.philosophy.titleLine1') }}<br />{{ t('landing.philosophy.titleLine2') }}</h2>
           </div>
           <p>
-            我们想做的，是一个「呈现我」的地方，而不是「连接人」的地方。没有 Feed 流，没有社交比较，只有你和你选择展示的东西。
+            {{ t('landing.philosophy.desc') }}
           </p>
         </div>
         <div class="philosophy-grid">
@@ -217,10 +177,10 @@ const features = [
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="eyebrow">核心功能</p>
-            <h2>画布与工具，<br />其余交给你。</h2>
+            <p class="eyebrow">{{ t('landing.features.eyebrow') }}</p>
+            <h2>{{ t('landing.features.titleLine1') }}<br />{{ t('landing.features.titleLine2') }}</h2>
           </div>
-          <p>从第一块积木到最后一次发布，Studio 帮你把「我是谁」变成可以被浏览、被记住的一页。</p>
+          <p>{{ t('landing.features.desc') }}</p>
         </div>
 
         <div class="feature-grid">
@@ -231,10 +191,18 @@ const features = [
 
             <div v-if="feature.visual === 'studio'" class="visual visual-studio">
               <div class="mini-editor">
-                <div class="mini-row"><span class="grip">⋮⋮</span>首屏 Hero<span class="mini-eye">显示</span></div>
-                <div class="mini-row is-active"><span class="grip">⋮⋮</span>关于我<span class="mini-eye">编辑中</span></div>
-                <div class="mini-row"><span class="grip">⋮⋮</span>作品项目<span class="mini-eye">显示</span></div>
-                <div class="mini-row"><span class="grip">⋮⋮</span>兴趣标签<span class="mini-eye">隐藏</span></div>
+                <div class="mini-row">
+                  <span class="grip">⋮⋮</span>{{ studioRows[0] }}<span class="mini-eye">{{ t('landing.features.visual.studioShow') }}</span>
+                </div>
+                <div class="mini-row is-active">
+                  <span class="grip">⋮⋮</span>{{ studioRows[1] }}<span class="mini-eye">{{ t('landing.features.visual.studioEditing') }}</span>
+                </div>
+                <div class="mini-row">
+                  <span class="grip">⋮⋮</span>{{ studioRows[2] }}<span class="mini-eye">{{ t('landing.features.visual.studioShow') }}</span>
+                </div>
+                <div class="mini-row">
+                  <span class="grip">⋮⋮</span>{{ studioRows[3] }}<span class="mini-eye">{{ t('landing.features.visual.studioHide') }}</span>
+                </div>
               </div>
               <div class="mini-preview">
                 <span class="mini-avatar" />
@@ -245,36 +213,36 @@ const features = [
             </div>
 
             <div v-else-if="feature.visual === 'blocks'" class="visual visual-blocks">
-              <span v-for="block in ['Hero', '关于我', '履历', '作品', '链接', '兴趣', '联系']" :key="block">
+              <span v-for="block in blocksChips" :key="block">
                 {{ block }}
               </span>
             </div>
 
             <div v-else-if="feature.visual === 'themes'" class="visual visual-themes">
-              <span class="theme-swatch" style="background: #f7f3ea; color: #1b1712">暖白编辑</span>
-              <span class="theme-swatch" style="background: #101216; color: #d9ff57">深夜霓虹</span>
-              <span class="theme-swatch" style="background: #f1f7fb; color: #1f5fbf">海盐蓝</span>
-              <span class="theme-swatch" style="background: #f4f2e9; color: #2f6b46">森林绿</span>
-              <span class="theme-swatch" style="background: #fdf4f2; color: #a83b52">玫瑰裸粉</span>
+              <span class="theme-swatch" style="background: #f7f3ea; color: #1b1712">{{ themeSwatches[0] }}</span>
+              <span class="theme-swatch" style="background: #101216; color: #d9ff57">{{ themeSwatches[1] }}</span>
+              <span class="theme-swatch" style="background: #f1f7fb; color: #1f5fbf">{{ themeSwatches[2] }}</span>
+              <span class="theme-swatch" style="background: #f4f2e9; color: #2f6b46">{{ themeSwatches[3] }}</span>
+              <span class="theme-swatch" style="background: #fdf4f2; color: #a83b52">{{ themeSwatches[4] }}</span>
             </div>
 
             <div v-else-if="feature.visual === 'drag'" class="visual visual-drag">
-              <div class="drag-row"><span class="grip">⠿</span>职业履历</div>
-              <div class="drag-row is-lifted"><span class="grip">⠿</span>作品 / 项目</div>
-              <div class="drag-row"><span class="grip">⠿</span>链接聚合</div>
+              <div class="drag-row"><span class="grip">⠿</span>{{ dragRows[0] }}</div>
+              <div class="drag-row is-lifted"><span class="grip">⠿</span>{{ dragRows[1] }}</div>
+              <div class="drag-row"><span class="grip">⠿</span>{{ dragRows[2] }}</div>
             </div>
 
             <div v-else-if="feature.visual === 'ai'" class="visual visual-ai">
-              <span class="ai-tag" style="--t: #e4572e">品牌叙事</span>
-              <span class="ai-tag" style="--t: #2f6f5e">字体设计</span>
-              <span class="ai-tag" style="--t: #4f7fbe">城市漫游</span>
-              <span class="ai-tag ghost">+ 生成更多</span>
+              <span class="ai-tag" style="--t: #e4572e">{{ aiTags[0] }}</span>
+              <span class="ai-tag" style="--t: #2f6f5e">{{ aiTags[1] }}</span>
+              <span class="ai-tag" style="--t: #4f7fbe">{{ aiTags[2] }}</span>
+              <span class="ai-tag ghost">{{ t('landing.features.visual.aiMore') }}</span>
             </div>
 
             <div v-else-if="feature.visual === 'publish'" class="visual visual-publish">
-              <div class="url-bar"><span class="dot" />personhub.site/linzhi<span class="copy">复制</span></div>
-              <p class="seo-line"><strong>标题</strong> 林知夏 · 独立品牌设计师</p>
-              <p class="seo-line"><strong>描述</strong> 用设计把复杂的事讲简单。</p>
+              <div class="url-bar"><span class="dot" />personhub.site/linzhi<span class="copy">{{ t('landing.features.visual.publishCopy') }}</span></div>
+              <p class="seo-line"><strong>{{ t('landing.features.visual.publishTitle') }}</strong> 林知夏 · 独立品牌设计师</p>
+              <p class="seo-line"><strong>{{ t('landing.features.visual.publishDesc') }}</strong> 用设计把复杂的事讲简单。</p>
             </div>
           </article>
         </div>
@@ -286,10 +254,10 @@ const features = [
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="eyebrow">推荐主页</p>
-            <h2>看看他们<br />怎么展示自己。</h2>
+            <p class="eyebrow">{{ t('landing.explore.eyebrow') }}</p>
+            <h2>{{ t('landing.explore.titleLine1') }}<br />{{ t('landing.explore.titleLine2') }}</h2>
           </div>
-          <p>四个真实的示例主页，覆盖设计师、开发者、摄影师与产品经理。点击任意一张，预览完整的单页叙事。</p>
+          <p>{{ t('landing.explore.desc') }}</p>
         </div>
 
         <div class="profile-grid">
@@ -319,7 +287,7 @@ const features = [
               </div>
               <div class="tile-foot">
                 <span class="tile-url">/u/{{ profile.username }}</span>
-                <span class="tile-more">查看主页 →</span>
+                <span class="tile-more">{{ t('landing.explore.more') }}</span>
               </div>
             </div>
           </a>
@@ -334,13 +302,13 @@ const features = [
           <div class="cta-blocks" aria-hidden="true">
             <i /><i /><i />
           </div>
-          <p class="cta-eyebrow">YOUR OWN PAGES</p>
-          <h2>像搭积木一样，<br />搭出你的个人主页。</h2>
-          <p class="cta-desc">不需要写代码，不需要设计基础。选一个主题，填上你的故事，然后发布。</p>
+          <p class="cta-eyebrow">{{ t('landing.cta.eyebrow') }}</p>
+          <h2>{{ t('landing.cta.titleLine1') }}<br />{{ t('landing.cta.titleLine2') }}</h2>
+          <p class="cta-desc">{{ t('landing.cta.desc') }}</p>
           <a class="btn btn-accent" :href="user ? '/studio' : '/register'">
-            {{ user ? '进入 Studio' : '免费注册，开始搭建' }}
+            {{ user ? t('landing.cta.buttonUser') : t('landing.cta.buttonGuest') }}
           </a>
-          <p class="cta-note">邮箱注册 · 一个账号管理你的主页与密码 · 内容由 PersonHub 云端托管</p>
+          <p class="cta-note">{{ t('landing.cta.note') }}</p>
         </div>
       </div>
     </section>
@@ -352,29 +320,29 @@ const features = [
             <span class="logo-mark"><i /><i /><i /></span>
             <span class="logo-text">Person<em>Hub</em></span>
           </a>
-          <p>一个链接，展示全部的你。<br />以个体为中心的内容聚合与形象呈现平台。</p>
+          <p>{{ t('landing.footer.tagline') }}<br />{{ t('landing.footer.taglineSub') }}</p>
         </div>
         <div class="footer-col">
-          <strong>产品</strong>
-          <a href="/studio">Studio 工作台</a>
-          <a href="#features">功能一览</a>
-          <a href="#explore">示例主页</a>
+          <strong>{{ t('landing.footer.product') }}</strong>
+          <a href="/studio">{{ t('landing.footer.productStudio') }}</a>
+          <a href="#features">{{ t('landing.footer.productFeatures') }}</a>
+          <a href="#explore">{{ t('landing.footer.productExplore') }}</a>
         </div>
         <div class="footer-col">
-          <strong>理念</strong>
-          <a href="#philosophy">策展而非发布</a>
-          <a href="#philosophy">单页叙事</a>
-          <a href="#philosophy">零社交压力</a>
+          <strong>{{ t('landing.footer.philosophy') }}</strong>
+          <a href="#philosophy">{{ t('landing.footer.philosophyCurate') }}</a>
+          <a href="#philosophy">{{ t('landing.footer.philosophyStory') }}</a>
+          <a href="#philosophy">{{ t('landing.footer.philosophyZero') }}</a>
         </div>
         <div class="footer-col">
-          <strong>联系</strong>
-          <a href="mailto:hello@personhub.example">反馈与建议</a>
-          <a href="#explore">看看示例</a>
+          <strong>{{ t('landing.footer.contact') }}</strong>
+          <a href="mailto:hello@personhub.example">{{ t('landing.footer.contactFeedback') }}</a>
+          <a href="#explore">{{ t('landing.footer.contactExplore') }}</a>
         </div>
       </div>
       <div class="container footer-bottom">
-        <span>© {{ new Date().getFullYear() }} PersonHub · 保留所有权利</span>
-        <span>Built for makers, not for algorithms.</span>
+        <span>{{ t('landing.footer.copyright', { year: new Date().getFullYear() }) }}</span>
+        <span>{{ t('landing.footer.built') }}</span>
       </div>
     </footer>
   </div>

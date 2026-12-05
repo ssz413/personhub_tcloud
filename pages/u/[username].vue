@@ -5,6 +5,7 @@ import { deepClone } from '~/utils/content'
 
 const route = useRoute()
 const { fetchProfile } = useProfiles()
+const { t } = useI18n()
 
 const username = computed(() => String(route.params.username || 'linzhi'))
 const isPreview = computed(() => route.query.preview === '1')
@@ -47,7 +48,7 @@ onBeforeUnmount(() => {
 useHead(() => ({
   title: profile.value.seo.title
     ? `${profile.value.seo.title} | PersonHub`
-    : `${profile.value.name} · ${profile.value.subtitle || '个人主页'} | PersonHub`,
+    : `${profile.value.name} · ${profile.value.subtitle || t('meta.profileFallback')} | PersonHub`,
   meta: [
     {
       name: 'description',

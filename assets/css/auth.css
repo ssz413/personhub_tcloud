@@ -180,6 +180,18 @@
   width: min(400px, 100%);
 }
 
+.auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.auth-topbar .auth-back {
+  margin-bottom: 0;
+}
+
 .auth-back {
   display: inline-flex;
   align-items: center;
@@ -335,6 +347,9 @@
     padding: 34px 20px 56px;
   }
 
+  .auth-topbar {
+    margin-bottom: 20px;
+  }
   .auth-back {
     margin-bottom: 20px;
   }

@@ -2,6 +2,7 @@
 import type { Profile, SocialLink } from '~/types/profile'
 
 const props = defineProps<{ profile: Profile; index: number }>()
+const { t } = useI18n()
 
 const num = computed(() => String(props.index).padStart(2, '0'))
 
@@ -18,7 +19,7 @@ function isExternal(url: string) {
 }
 
 function host(url: string) {
-  if (!url) return '待补充链接'
+  if (!url) return t('profile.links.pending')
   if (url.startsWith('mailto:')) return url.replace('mailto:', '')
   return shortUrl(url)
 }
@@ -27,9 +28,9 @@ function host(url: string) {
 <template>
   <div class="p-section-inner">
     <header class="p-block-head">
-      <span class="p-num">{{ num }} — 链接聚合</span>
-      <h2 class="p-title">在这些地方，继续认识我。</h2>
-      <p class="p-lead">把散落在不同平台的数字身份收进一个入口。点击即可跳转，不需要关注或添加好友。</p>
+      <span class="p-num">{{ num }} — {{ t('profile.links.kicker') }}</span>
+      <h2 class="p-title">{{ t('profile.links.heading') }}</h2>
+      <p class="p-lead">{{ t('profile.links.lead') }}</p>
     </header>
 
     <div v-if="profile.links.length" class="links">
@@ -49,7 +50,7 @@ function host(url: string) {
         <span class="go">↗</span>
       </a>
     </div>
-    <p v-else class="p-empty">还没有添加链接，可以在 Studio 中补充。</p>
+    <p v-else class="p-empty">{{ t('profile.links.empty') }}</p>
   </div>
 </template>
 

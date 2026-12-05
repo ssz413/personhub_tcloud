@@ -1,43 +1,36 @@
 import type { BlockMeta, Density, FontKey, TemplateKey, ThemeConfig } from '~/types/profile'
 
-export const FONTS: Record<FontKey, { label: string; stack: string }> = {
+export const FONTS: Record<FontKey, { stack: string }> = {
   sans: {
-    label: '现代无衬线',
     stack:
       '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'
   },
   serif: {
-    label: '优雅衬线',
     stack: '"Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif'
   },
   round: {
-    label: '圆润黑体',
     stack: '"Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC", "Microsoft YaHei", sans-serif'
   },
   mono: {
-    label: '等宽极简',
     stack: '"SF Mono", "Menlo", "Consolas", "PingFang SC", monospace'
   },
   handwritten: {
-    label: '手写随笔',
     stack: '"Kaiti SC", "KaiTi", "STKaiti", "Bradley Hand", cursive'
   }
 }
 
 export const DENSITIES: Record<
   Density,
-  { label: string; gap: string; section: string; radiusScale: number }
+  { gap: string; section: string; radiusScale: number }
 > = {
-  compact: { label: '紧凑', gap: '14px', section: 'clamp(48px, 7vw, 72px)', radiusScale: 0.8 },
-  comfortable: { label: '舒适', gap: '20px', section: 'clamp(64px, 9vw, 104px)', radiusScale: 1 },
-  spacious: { label: '宽松', gap: '30px', section: 'clamp(84px, 12vw, 144px)', radiusScale: 1.15 }
+  compact: { gap: '14px', section: 'clamp(48px, 7vw, 72px)', radiusScale: 0.8 },
+  comfortable: { gap: '20px', section: 'clamp(64px, 9vw, 104px)', radiusScale: 1 },
+  spacious: { gap: '30px', section: 'clamp(84px, 12vw, 144px)', radiusScale: 1.15 }
 }
 
-export const TEMPLATES: { key: TemplateKey; name: string; desc: string; theme: ThemeConfig }[] = [
+export const TEMPLATES: { key: TemplateKey; theme: ThemeConfig }[] = [
   {
     key: 'editorial',
-    name: '暖白编辑',
-    desc: '奶油纸感 × 砖红点缀，适合创意与文字工作者',
     theme: {
       template: 'editorial',
       primary: '#1b1712',
@@ -51,8 +44,6 @@ export const TEMPLATES: { key: TemplateKey; name: string; desc: string; theme: T
   },
   {
     key: 'midnight',
-    name: '深夜霓虹',
-    desc: '深空底色 × 荧光绿，适合作品集与开发者',
     theme: {
       template: 'midnight',
       primary: '#d9ff57',
@@ -66,8 +57,6 @@ export const TEMPLATES: { key: TemplateKey; name: string; desc: string; theme: T
   },
   {
     key: 'ocean',
-    name: '海盐蓝',
-    desc: '清透蓝白 × 深海蓝，适合专业职场形象',
     theme: {
       template: 'ocean',
       primary: '#1f5fbf',
@@ -81,8 +70,6 @@ export const TEMPLATES: { key: TemplateKey; name: string; desc: string; theme: T
   },
   {
     key: 'forest',
-    name: '森林绿',
-    desc: '亚麻底色 × 苔绿与陶土，适合自然与生活方式',
     theme: {
       template: 'forest',
       primary: '#2f6b46',
@@ -96,8 +83,6 @@ export const TEMPLATES: { key: TemplateKey; name: string; desc: string; theme: T
   },
   {
     key: 'blush',
-    name: '玫瑰裸粉',
-    desc: '裸粉底色 × 酒红，适合摄影与个人品牌',
     theme: {
       template: 'blush',
       primary: '#a83b52',
@@ -135,19 +120,14 @@ export const TEMPLATE_HERO: Record<TemplateKey, { cover: string; avatar: string 
 }
 
 export const BLOCKS: BlockMeta[] = [
-  { key: 'hero', label: '首屏 Hero', hint: '头像、姓名与一句话宣言', icon: '◒' },
-  { key: 'about', label: '关于我', hint: '精炼地介绍你是谁、在做什么', icon: '¶' },
-  { key: 'experience', label: '职业履历', hint: '工作、合作与成长轨迹', icon: '▤' },
-  { key: 'works', label: '作品 / 项目', hint: '展示你最想被看见的成果', icon: '▦' },
-  { key: 'links', label: '链接聚合', hint: '把散落各处的数字身份收进一个入口', icon: '↗' },
-  { key: 'interests', label: '兴趣标签', hint: '工作之外，你热爱什么', icon: '#' },
-  { key: 'contact', label: '联系我', hint: '低压力、可选择的联系方式', icon: '✉' }
+  { key: 'hero', icon: '◒' },
+  { key: 'about', icon: '¶' },
+  { key: 'experience', icon: '▤' },
+  { key: 'works', icon: '▦' },
+  { key: 'links', icon: '↗' },
+  { key: 'interests', icon: '#' },
+  { key: 'contact', icon: '✉' }
 ]
-
-export const BLOCK_LABEL: Record<string, string> = BLOCKS.reduce(
-  (acc, b) => ({ ...acc, [b.key]: b.label }),
-  {} as Record<string, string>
-)
 
 export function defaultTheme(): ThemeConfig {
   return { ...TEMPLATES[0].theme }

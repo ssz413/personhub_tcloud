@@ -1,5 +1,6 @@
 <script setup lang="ts">
-useHead({ title: '账号设置 | PersonHub' })
+const { t, locale } = useI18n()
+useHead(() => ({ title: t('meta.account') }))
 definePageMeta({ middleware: 'auth' })
 
 const { user, ensureSession, changePassword, logout } = useAuth()
@@ -23,15 +24,15 @@ async function submitPassword() {
   passwordNotice.value = ''
 
   if (!currentPassword.value) {
-    passwordError.value = '请输入当前密码'
+    passwordError.value = t('auth.account.missingCurrent')
     return
   }
   if (newPassword.value.length < 8) {
-    passwordError.value = '新密码至少需要 8 位'
+    passwordError.value = t('auth.account.shortNew')
     return
   }
   if (newPassword.value !== confirmPassword.value) {
-    passwordError.value = '两次输入的新密码不一致'
+    passwordError.value = t('auth.account.mismatch')
     return
   }
 
@@ -41,9 +42,9 @@ async function submitPassword() {
     currentPassword.value = ''
     newPassword.value = ''
     confirmPassword.value = ''
-    passwordNotice.value = '密码已更新，下次登录请使用新密码。'
+    passwordNotice.value = t('auth.account.success')
   } catch (err) {
-    passwordError.value = authErrorMessage(err)
+    passwordError.value = authErrorMessage(err, t('auth.genericError'))
   } finally {
     saving.value = false
   }
@@ -64,80 +65,87 @@ async function onLogout() {
           <span class="account-logo-text">Person<em>Hub</em></span>
         </a>
         <nav class="account-nav">
-          <a href="/">首页</a>
-          <a href="/studio">Studio</a>
-          <button type="button" class="account-logout" @click="onLogout">退出登录</button>
+          <a href="/">{{ t('auth.account.navHome') }}</a>
+          <a href="/studio">{{ t('auth.account.navStudio') }}</a>
+          <SiteLocaleSwitcher />
+          <button type="button" class="account-logout" @click="onLogout">{{ t('auth.account.logout') }}</button>
         </nav>
       </div>
     </header>
 
     <main class="container account-main">
       <div class="account-head">
-        <p class="eyebrow">账号中心</p>
-        <h1>你好，{{ user?.name || user?.username }}</h1>
-        <p>在这里管理账号信息与密码，也可以随时回到 Studio 修改你的个人主页。</p>
+        <p class="eyebrow">{{ t('auth.account.eyebrow') }}</p>
+        <h1>{{ t('auth.account.greeting', { name: user?.name || user?.username }) }}</h1>
+        <p>{{ t('auth.account.desc') }}</p>
       </div>
 
       <div class="account-grid">
         <section class="panel account-card">
           <div class="account-card-head">
-            <h2>账号信息</h2>
-            <span class="account-badge">已登录</span>
+            <h2>{{ t('auth.account.info') }}</h2>
+            <span class="account-badge">{{ t('auth.account.loggedIn') }}</span>
           </div>
 
           <dl class="account-rows">
             <div>
-              <dt>邮箱</dt>
+              <dt>{{ t('auth.account.email') }}</dt>
               <dd>{{ user?.email }}</dd>
             </div>
             <div>
-              <dt>用户名</dt>
+              <dt>{{ t('auth.account.username') }}</dt>
               <dd class="mono">{{ user?.username }}</dd>
             </div>
             <div>
-              <dt>主页地址</dt>
+              <dt>{{ t('auth.account.homepage') }}</dt>
               <dd>
                 <a class="account-link mono" :href="homepage">personhub.site/u/{{ user?.username }}</a>
               </dd>
             </div>
             <div>
-              <dt>注册时间</dt>
-              <dd>{{ user?.createdAt ? new Date(user.createdAt).toLocaleDateString('zh-CN') : '—' }}</dd>
+              <dt>{{ t('auth.account.joined') }}</dt>
+              <dd>
+                {{
+                  user?.createdAt
+                    ? new Date(user.createdAt).toLocaleDateString(locale === 'en' ? 'en-US' : 'zh-CN')
+                    : '—'
+                }}
+              </dd>
             </div>
           </dl>
 
           <div class="account-actions">
-            <a class="btn btn-accent btn-sm" href="/studio">管理我的主页</a>
-            <a class="btn btn-ghost btn-sm" :href="homepage" target="_blank">查看主页 ↗</a>
+            <a class="btn btn-accent btn-sm" href="/studio">{{ t('auth.account.manage') }}</a>
+            <a class="btn btn-ghost btn-sm" :href="homepage" target="_blank">{{ t('auth.account.view') }}</a>
           </div>
         </section>
 
         <section class="panel account-card">
           <div class="account-card-head">
-            <h2>修改密码</h2>
+            <h2>{{ t('auth.account.changePassword') }}</h2>
           </div>
-          <p class="account-tip">修改后请使用新密码登录，当前会话仍保持有效。</p>
+          <p class="account-tip">{{ t('auth.account.passwordTip') }}</p>
 
           <form class="account-form" @submit.prevent="submitPassword">
             <p v-if="passwordError" class="auth-error">{{ passwordError }}</p>
             <p v-if="passwordNotice" class="account-success">{{ passwordNotice }}</p>
 
             <div class="field">
-              <label for="current-password">当前密码</label>
+              <label for="current-password">{{ t('auth.account.currentPassword') }}</label>
               <input
                 id="current-password"
                 v-model="currentPassword"
                 class="input"
                 type="password"
                 autocomplete="current-password"
-                placeholder="请输入当前密码"
+                :placeholder="t('auth.account.currentPasswordPlaceholder')"
               />
             </div>
 
             <div class="field">
               <label for="new-password">
-                新密码
-                <span class="field-hint">至少 8 位</span>
+                {{ t('auth.account.newPassword') }}
+                <span class="field-hint">{{ t('auth.account.newPasswordHint') }}</span>
               </label>
               <input
                 id="new-password"
@@ -145,24 +153,24 @@ async function onLogout() {
                 class="input"
                 type="password"
                 autocomplete="new-password"
-                placeholder="设置新密码"
+                :placeholder="t('auth.account.newPasswordPlaceholder')"
               />
             </div>
 
             <div class="field">
-              <label for="confirm-password">确认新密码</label>
+              <label for="confirm-password">{{ t('auth.account.confirmPassword') }}</label>
               <input
                 id="confirm-password"
                 v-model="confirmPassword"
                 class="input"
                 type="password"
                 autocomplete="new-password"
-                placeholder="再次输入新密码"
+                :placeholder="t('auth.account.confirmPasswordPlaceholder')"
               />
             </div>
 
             <button class="btn btn-primary btn-sm" type="submit" :disabled="saving">
-              {{ saving ? '更新中…' : '更新密码' }}
+              {{ saving ? t('auth.account.updating') : t('auth.account.update') }}
             </button>
           </form>
         </section>

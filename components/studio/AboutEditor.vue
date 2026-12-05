@@ -2,6 +2,7 @@
 import type { Profile } from '~/types/profile'
 
 const props = defineProps<{ profile: Profile }>()
+const { t } = useI18n()
 const profile = props.profile
 const area = ref<HTMLTextAreaElement | null>(null)
 
@@ -22,20 +23,32 @@ function insert(before: string, after = '', placeholder = '') {
 <template>
   <div class="editor-panel">
     <div class="editor-heading">
-      <h3>关于我</h3>
+      <h3>{{ t('editors.about.heading') }}</h3>
       <span class="counter" :class="{ 'is-over': profile.about.length > 500 }">
         {{ profile.about.length }}/500
       </span>
     </div>
     <p class="editor-tip">
-      500 字以内，鼓励精炼表达。支持 **粗体**、*斜体*、[链接](https://) 与「- 」无序列表。
+      {{ t('editors.about.tip') }}
     </p>
 
     <div class="toolbar">
-      <button type="button" class="mini-btn" @click="insert('**', '**', '加粗文字')">粗体</button>
-      <button type="button" class="mini-btn" @click="insert('*', '*', '斜体文字')">斜体</button>
-      <button type="button" class="mini-btn" @click="insert('[', '](https://)', '链接文字')">链接</button>
-      <button type="button" class="mini-btn" @click="insert('- ', '', '列表条目')">列表</button>
+      <button type="button" class="mini-btn" @click="insert('**', '**', t('editors.about.boldPlaceholder'))">
+        {{ t('editors.about.bold') }}
+      </button>
+      <button type="button" class="mini-btn" @click="insert('*', '*', t('editors.about.italicPlaceholder'))">
+        {{ t('editors.about.italic') }}
+      </button>
+      <button
+        type="button"
+        class="mini-btn"
+        @click="insert('[', '](https://)', t('editors.about.linkPlaceholder'))"
+      >
+        {{ t('editors.about.link') }}
+      </button>
+      <button type="button" class="mini-btn" @click="insert('- ', '', t('editors.about.listPlaceholder'))">
+        {{ t('editors.about.list') }}
+      </button>
     </div>
 
     <div class="field">
@@ -45,7 +58,7 @@ function insert(before: string, after = '', placeholder = '') {
         class="textarea"
         rows="10"
         maxlength="500"
-        placeholder="介绍你的经历、关注的事，以及你希望别人记住的部分。"
+        :placeholder="t('editors.about.placeholder')"
       />
     </div>
   </div>

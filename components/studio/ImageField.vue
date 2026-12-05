@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const model = defineModel<string>({ default: '' })
+const { t } = useI18n()
 
 withDefaults(
   defineProps<{
@@ -27,7 +28,12 @@ function messageOf(value: unknown): string {
     data?: { statusMessage?: string; message?: string }
     statusMessage?: string
   }
-  return err?.data?.statusMessage || err?.data?.message || err?.statusMessage || '上传失败，请稍后重试'
+  return (
+    err?.data?.statusMessage ||
+    err?.data?.message ||
+    err?.statusMessage ||
+    t('editors.image.uploadFailed')
+  )
 }
 
 async function onFile(event: Event) {
@@ -38,11 +44,11 @@ async function onFile(event: Event) {
 
   error.value = ''
   if (!ALLOWED.includes(file.type)) {
-    error.value = '仅支持 JPG / PNG / WebP / GIF / AVIF'
+    error.value = t('editors.image.invalidType')
     return
   }
   if (file.size > MAX_SIZE) {
-    error.value = '图片不能超过 5MB'
+    error.value = t('editors.image.tooLarge')
     return
   }
 
@@ -72,10 +78,10 @@ async function onFile(event: Event) {
     <div class="image-field">
       <div class="image-preview" :class="`is-${aspect}`">
         <img v-if="model && !broken" :src="model" alt="" @error="broken = true" />
-        <span v-else>{{ broken ? '加载失败' : '未设置' }}</span>
+        <span v-else>{{ broken ? t('editors.image.loadFailed') : t('editors.image.notSet') }}</span>
       </div>
       <div class="image-controls">
-        <input v-model="model" class="input" placeholder="粘贴图片 URL，或点击上传" />
+        <input v-model="model" class="input" :placeholder="t('editors.image.urlPlaceholder')" />
         <div class="image-actions">
           <label class="mini-btn upload-btn" :class="{ 'is-busy': uploading }">
             <input
@@ -85,12 +91,12 @@ async function onFile(event: Event) {
               :disabled="uploading"
               @change="onFile"
             />
-            {{ uploading ? '上传中…' : '上传图片' }}
+            {{ uploading ? t('editors.image.uploading') : t('editors.image.upload') }}
           </label>
-          <button v-if="model" type="button" class="mini-btn danger" @click="model = ''">移除</button>
+          <button v-if="model" type="button" class="mini-btn danger" @click="model = ''">{{ t('editors.image.remove') }}</button>
         </div>
         <p v-if="error" class="upload-error">{{ error }}</p>
-        <p class="field-hint">支持 JPG / PNG / WebP / GIF / AVIF，最大 5MB，存储于 Cloudflare R2</p>
+        <p class="field-hint">{{ t('editors.image.hint') }}</p>
       </div>
     </div>
   </div>

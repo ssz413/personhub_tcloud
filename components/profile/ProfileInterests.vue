@@ -2,6 +2,7 @@
 import type { InterestTag, Profile } from '~/types/profile'
 
 const props = defineProps<{ profile: Profile; index: number }>()
+const { t } = useI18n()
 
 const num = computed(() => String(props.index).padStart(2, '0'))
 const darkBg = computed(() => isDarkColor(props.profile.theme.background))
@@ -62,9 +63,9 @@ function tagStyle(tag: InterestTag) {
 <template>
   <div class="p-section-inner">
     <header class="p-block-head">
-      <span class="p-num">{{ num }} — 兴趣标签</span>
-      <h2 class="p-title">除了工作，我还热爱这些。</h2>
-      <p class="p-lead">兴趣不是简历的装饰，它们决定了我如何感受世界、如何做出选择。</p>
+      <span class="p-num">{{ num }} — {{ t('profile.interests.kicker') }}</span>
+      <h2 class="p-title">{{ t('profile.interests.heading') }}</h2>
+      <p class="p-lead">{{ t('profile.interests.lead') }}</p>
     </header>
 
     <div v-if="tags.length" class="interest-grid">
@@ -76,8 +77,8 @@ function tagStyle(tag: InterestTag) {
       </div>
 
       <div v-if="radarTags.length >= 3" class="radar-card p-card">
-        <p class="radar-title">兴趣雷达 / INTEREST MAP</p>
-        <svg viewBox="0 0 340 300" role="img" aria-label="兴趣分布雷达图">
+        <p class="radar-title">{{ t('profile.interests.radarTitle') }}</p>
+        <svg viewBox="0 0 340 300" role="img" :aria-label="t('profile.interests.radarAria')">
           <polygon
             v-for="ratio in [0.25, 0.5, 0.75, 1]"
             :key="ratio"
@@ -126,7 +127,7 @@ function tagStyle(tag: InterestTag) {
         </svg>
       </div>
     </div>
-    <p v-else class="p-empty">还没有添加兴趣标签，可以在 Studio 中补充。</p>
+    <p v-else class="p-empty">{{ t('profile.interests.empty') }}</p>
   </div>
 </template>
 

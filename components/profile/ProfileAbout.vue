@@ -2,6 +2,7 @@
 import type { Profile } from '~/types/profile'
 
 const props = defineProps<{ profile: Profile; index: number }>()
+const { t } = useI18n()
 
 const html = computed(() => renderRichText(props.profile.about))
 const num = computed(() => String(props.index).padStart(2, '0'))
@@ -9,10 +10,12 @@ const num = computed(() => String(props.index).padStart(2, '0'))
 const facts = computed(() => {
   const p = props.profile
   const rows: { label: string; value: string }[] = []
-  if (p.subtitle) rows.push({ label: '身份', value: p.subtitle })
-  if (p.contact.showAddress && p.contact.address) rows.push({ label: '坐标', value: p.contact.address })
-  if (p.works[0]?.title) rows.push({ label: '最近在做', value: p.works[0].title })
-  if (p.contact.showEmail && p.contact.email) rows.push({ label: '联系', value: p.contact.email })
+  if (p.subtitle) rows.push({ label: t('profile.about.role'), value: p.subtitle })
+  if (p.contact.showAddress && p.contact.address)
+    rows.push({ label: t('profile.about.location'), value: p.contact.address })
+  if (p.works[0]?.title) rows.push({ label: t('profile.about.recent'), value: p.works[0].title })
+  if (p.contact.showEmail && p.contact.email)
+    rows.push({ label: t('profile.about.contact'), value: p.contact.email })
   return rows
 })
 </script>
@@ -22,15 +25,15 @@ const facts = computed(() => {
     <div class="about-grid">
       <div>
         <header class="p-block-head">
-          <span class="p-num">{{ num }} — 关于我</span>
-          <h2 class="p-title">你好，我是{{ profile.name }}。</h2>
+          <span class="p-num">{{ num }} — {{ t('profile.about.kicker') }}</span>
+          <h2 class="p-title">{{ t('profile.about.title', { name: profile.name }) }}</h2>
         </header>
         <div class="p-prose about-prose" v-html="html" />
         <p class="signature">— {{ profile.name }}</p>
       </div>
 
       <aside v-if="facts.length" class="facts">
-        <p class="facts-title">此刻 / NOW</p>
+        <p class="facts-title">{{ t('profile.about.factsTitle') }}</p>
         <dl>
           <div v-for="row in facts" :key="row.label" class="fact">
             <dt>{{ row.label }}</dt>

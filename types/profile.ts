@@ -108,7 +108,5 @@ export interface Profile {
 
 export interface BlockMeta {
   key: BlockKey
-  label: string
-  hint: string
   icon: string
 }

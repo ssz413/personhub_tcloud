@@ -2,14 +2,38 @@
 import type { Profile } from '~/types/profile'
 
 const props = defineProps<{ profile: Profile }>()
+const { t } = useI18n()
 const contact = props.profile.contact
 
-const rows = [
-  { key: 'showEmail', field: 'email', label: '邮箱', placeholder: 'hello@example.com' },
-  { key: 'showWechat', field: 'wechat', label: '微信号', placeholder: 'your_wechat' },
-  { key: 'showPhone', field: 'phone', label: '电话', placeholder: '138 0000 0000' },
-  { key: 'showAddress', field: 'address', label: '地址', placeholder: '城市 · 区域' }
-] as const
+const rows = computed(
+  () =>
+    [
+      {
+        key: 'showEmail',
+        field: 'email',
+        label: t('editors.contact.email'),
+        placeholder: t('editors.contact.emailPlaceholder')
+      },
+      {
+        key: 'showWechat',
+        field: 'wechat',
+        label: t('editors.contact.wechat'),
+        placeholder: t('editors.contact.wechatPlaceholder')
+      },
+      {
+        key: 'showPhone',
+        field: 'phone',
+        label: t('editors.contact.phone'),
+        placeholder: t('editors.contact.phonePlaceholder')
+      },
+      {
+        key: 'showAddress',
+        field: 'address',
+        label: t('editors.contact.address'),
+        placeholder: t('editors.contact.addressPlaceholder')
+      }
+    ] as const
+)
 
 function toggle(key: keyof typeof contact) {
   ;(contact[key] as boolean) = !(contact[key] as boolean)
@@ -19,11 +43,11 @@ function toggle(key: keyof typeof contact) {
 <template>
   <div class="editor-panel">
     <div class="editor-heading">
-      <h3>联系我</h3>
-      <span class="counter">按需公开</span>
+      <h3>{{ t('editors.contact.heading') }}</h3>
+      <span class="counter">{{ t('editors.contact.counter') }}</span>
     </div>
     <p class="editor-tip">
-      不提供即时通讯，只保留低压力联系方式。你可以自由选择公开哪些渠道，未开启的渠道不会显示在主页上。
+      {{ t('editors.contact.tip') }}
     </p>
 
     <div v-for="row in rows" :key="row.key" class="contact-row">
@@ -39,7 +63,7 @@ function toggle(key: keyof typeof contact) {
         type="button"
         class="toggle"
         :class="{ 'is-on': contact[row.key] }"
-        :aria-label="`切换${row.label}显示`"
+        :aria-label="t('editors.contact.toggleAria', { label: row.label })"
         @click="toggle(row.key)"
       />
     </div>

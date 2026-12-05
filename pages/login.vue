@@ -1,5 +1,6 @@
 <script setup lang="ts">
-useHead({ title: '登录 | PersonHub' })
+const { t } = useI18n()
+useHead(() => ({ title: t('meta.login') }))
 
 const route = useRoute()
 const { user, ensureSession, login } = useAuth()
@@ -24,7 +25,7 @@ async function submit() {
   error.value = ''
 
   if (!email.value.trim() || !password.value) {
-    error.value = '请输入邮箱和密码'
+    error.value = t('auth.login.missing')
     return
   }
 
@@ -33,7 +34,7 @@ async function submit() {
     await login(email.value.trim(), password.value)
     await navigateTo(redirectTarget.value, { replace: true })
   } catch (err) {
-    error.value = authErrorMessage(err)
+    error.value = authErrorMessage(err, t('auth.genericError'))
   } finally {
     submitting.value = false
   }
@@ -49,34 +50,37 @@ async function submit() {
       </a>
 
       <div class="auth-brand-copy">
-        <p class="auth-brand-eyebrow">PERSONHUB ACCOUNT</p>
-        <h1>登录之后，<br />继续搭建你的主页。</h1>
-        <p>你的主页、草稿与账号都安全地关联在一起。换一台设备登录，也能接着编辑。</p>
+        <p class="auth-brand-eyebrow">{{ t('auth.login.brandEyebrow') }}</p>
+        <h1>{{ t('auth.login.brandTitleLine1') }}<br />{{ t('auth.login.brandTitleLine2') }}</h1>
+        <p>{{ t('auth.login.brandDesc') }}</p>
         <ul class="auth-points">
-          <li>邮箱注册与登录</li>
-          <li>随时修改密码</li>
-          <li>管理并发布属于你的个人主页</li>
+          <li>{{ t('auth.login.point1') }}</li>
+          <li>{{ t('auth.login.point2') }}</li>
+          <li>{{ t('auth.login.point3') }}</li>
         </ul>
       </div>
 
-      <p class="auth-brand-foot">一个链接，展示全部的你。</p>
+      <p class="auth-brand-foot">{{ t('auth.login.brandFoot') }}</p>
     </aside>
 
     <main class="auth-main">
       <div class="auth-card">
-        <a class="auth-back" href="/">← 返回首页</a>
+        <div class="auth-topbar">
+          <a class="auth-back" href="/">{{ t('common.backHome') }}</a>
+          <SiteLocaleSwitcher />
+        </div>
 
         <div class="auth-head">
-          <span class="auth-kicker">Welcome back</span>
-          <h2>欢迎回来</h2>
-          <p>使用注册邮箱登录，进入 Studio 继续编辑你的主页。</p>
+          <span class="auth-kicker">{{ t('auth.login.kicker') }}</span>
+          <h2>{{ t('auth.login.heading') }}</h2>
+          <p>{{ t('auth.login.desc') }}</p>
         </div>
 
         <form class="auth-form" @submit.prevent="submit">
           <p v-if="error" class="auth-error">{{ error }}</p>
 
           <div class="field">
-            <label for="login-email">邮箱</label>
+            <label for="login-email">{{ t('auth.login.email') }}</label>
             <input
               id="login-email"
               v-model="email"
@@ -88,24 +92,26 @@ async function submit() {
           </div>
 
           <div class="field">
-            <label for="login-password">密码</label>
+            <label for="login-password">{{ t('auth.login.password') }}</label>
             <input
               id="login-password"
               v-model="password"
               class="input"
               type="password"
               autocomplete="current-password"
-              placeholder="请输入密码"
+              :placeholder="t('auth.login.passwordPlaceholder')"
             />
           </div>
 
           <button class="btn btn-accent auth-submit" type="submit" :disabled="submitting">
-            {{ submitting ? '登录中…' : '登录' }}
+            {{ submitting ? t('auth.login.submitting') : t('auth.login.submit') }}
           </button>
         </form>
 
-        <p class="auth-switch">还没有账号？<a href="/register">免费注册</a></p>
-        <p class="auth-note">登录即表示你同意 PersonHub 的账号使用规范。密码仅以加密哈希形式保存。</p>
+        <p class="auth-switch">
+          {{ t('auth.login.switchText') }}<a href="/register">{{ t('auth.login.switchLink') }}</a>
+        </p>
+        <p class="auth-note">{{ t('auth.login.note') }}</p>
       </div>
     </main>
   </div>

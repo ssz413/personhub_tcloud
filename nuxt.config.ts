@@ -10,16 +10,9 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
-      title: 'PersonHub · 一个链接，展示全部的你',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        {
-          name: 'description',
-          content: 'PersonHub 是一个以个体为中心的内容聚合与形象呈现平台。像搭积木一样搭建个人主页，聚合履历、作品、链接、兴趣与联系方式。'
-        },
         { name: 'theme-color', content: '#f6f2e9' },
-        { property: 'og:title', content: 'PersonHub · 一个链接，展示全部的你' },
-        { property: 'og:description', content: '像搭积木一样搭建你的个人主页，聚合履历、作品、链接、兴趣与联系方式。' },
         { property: 'og:type', content: 'website' }
       ],
       link: [

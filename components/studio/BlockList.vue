@@ -11,6 +11,11 @@ const emit = defineEmits<{
 
 const dragIndex = ref<number | null>(null)
 const overIndex = ref<number | null>(null)
+const { t } = useI18n()
+
+function label(key: BlockKey): string {
+  return t(`blocks.${key}.label`)
+}
 
 const ordered = computed<BlockKey[]>(() => {
   const order = props.profile.blockOrder?.length ? [...props.profile.blockOrder] : []
@@ -64,8 +69,8 @@ function onDragEnd() {
 <template>
   <div class="block-list">
     <div class="list-head">
-      <span>页面区块</span>
-      <span class="hint">拖拽排序 · 点击编辑</span>
+      <span>{{ t('editors.blockList.title') }}</span>
+      <span class="hint">{{ t('editors.blockList.hint') }}</span>
     </div>
 
     <div
@@ -87,12 +92,12 @@ function onDragEnd() {
     >
       <span class="grip" aria-hidden="true">⠿</span>
       <span class="icon">{{ meta(key).icon }}</span>
-      <span class="label">{{ meta(key).label }}</span>
-      <span v-if="isHidden(key)" class="hidden-badge">隐藏</span>
+      <span class="label">{{ label(key) }}</span>
+      <span v-if="isHidden(key)" class="hidden-badge">{{ t('editors.blockList.hidden') }}</span>
       <button
         type="button"
         class="eye"
-        :aria-label="isHidden(key) ? '显示区块' : '隐藏区块'"
+        :aria-label="isHidden(key) ? t('editors.blockList.showAria') : t('editors.blockList.hideAria')"
         @click.stop="emit('toggle', key)"
       >
         <svg v-if="!isHidden(key)" viewBox="0 0 24 24" width="15" height="15" fill="none">

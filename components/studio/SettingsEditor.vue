@@ -3,6 +3,7 @@ import type { Profile } from '~/types/profile'
 
 const props = defineProps<{ profile: Profile; savedAt: string }>()
 const emit = defineEmits<{ (e: 'reset'): void; (e: 'export'): void }>()
+const { t } = useI18n()
 
 const profile = props.profile
 
@@ -14,31 +15,31 @@ function toggleBranding() {
 <template>
   <div class="editor-panel">
     <div class="editor-heading">
-      <h3>基础设置</h3>
-      <span class="counter">v1 · 云端存储</span>
+      <h3>{{ t('editors.settings.heading') }}</h3>
+      <span class="counter">{{ t('editors.settings.version') }}</span>
     </div>
-    <p class="editor-tip">子域名决定你主页的链接。SEO 信息会自动写入页面标题与 Meta 描述。</p>
+    <p class="editor-tip">{{ t('editors.settings.tip') }}</p>
 
     <div class="field">
-      <label>主页地址 <span class="field-hint">与登录账号绑定</span></label>
+      <label>{{ t('editors.settings.address') }} <span class="field-hint">{{ t('editors.settings.addressHint') }}</span></label>
       <div class="url-field readonly">
         <span>personhub.site/u/</span>
         <strong>{{ profile.username }}</strong>
       </div>
-      <p class="field-hint">用户名在注册时确定，不能在此修改。</p>
+      <p class="field-hint">{{ t('editors.settings.addressLocked') }}</p>
     </div>
 
     <div class="field">
       <label>
-        SEO 标题
+        {{ t('editors.settings.seoTitle') }}
         <span class="field-hint">{{ profile.seo.title.length }}/60</span>
       </label>
-      <input v-model="profile.seo.title" class="input" maxlength="60" placeholder="姓名 · 身份" />
+      <input v-model="profile.seo.title" class="input" maxlength="60" :placeholder="t('editors.settings.seoTitlePlaceholder')" />
     </div>
 
     <div class="field">
       <label>
-        SEO 描述
+        {{ t('editors.settings.seoDesc') }}
         <span class="field-hint">{{ profile.seo.description.length }}/160</span>
       </label>
       <textarea
@@ -46,38 +47,34 @@ function toggleBranding() {
         class="textarea"
         rows="3"
         maxlength="160"
-        placeholder="用一两句话描述你的主页，方便搜索引擎与分享卡片展示。"
+        :placeholder="t('editors.settings.seoDescPlaceholder')"
       />
     </div>
 
     <div class="field">
-      <label>品牌标识</label>
+      <label>{{ t('editors.settings.branding') }}</label>
       <div class="toggle-row">
-        <span class="toggle-label">去除底部「由 PersonHub 创建」</span>
+        <span class="toggle-label">{{ t('editors.settings.removeBranding') }}</span>
         <button
           type="button"
           class="toggle"
           :class="{ 'is-on': profile.removeBranding }"
-          aria-label="切换品牌标识"
+          :aria-label="t('editors.settings.brandingAria')"
           @click="toggleBranding"
         />
       </div>
     </div>
 
     <div class="field">
-      <label>数据管理</label>
+      <label>{{ t('editors.settings.data') }}</label>
       <div class="data-actions">
-        <button type="button" class="btn btn-ghost btn-sm" @click="emit('export')">导出 JSON</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="emit('export')">{{ t('editors.settings.export') }}</button>
         <button type="button" class="btn btn-ghost btn-sm danger" @click="emit('reset')">
-          重置示例数据
+          {{ t('editors.settings.reset') }}
         </button>
       </div>
       <p class="field-hint saved-line">
-        {{
-          savedAt
-            ? `草稿自动保存在本地 · 最近保存 ${savedAt}`
-            : '草稿自动保存在本地，点击发布后写入云端'
-        }}
+        {{ savedAt ? t('editors.settings.saved', { time: savedAt }) : t('editors.settings.savedIdle') }}
       </p>
     </div>
   </div>

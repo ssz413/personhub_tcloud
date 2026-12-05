@@ -8,19 +8,26 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ (e: 'select', payload: { card: ShowcaseCard; kind: 'experience' | 'works' }): void }>()
+const { t } = useI18n()
 
 const items = computed(() => (props.kind === 'experience' ? props.profile.experiences : props.profile.works))
 const num = computed(() => String(props.index).padStart(2, '0'))
 
 const heading = computed(() =>
-  props.kind === 'experience' ? '走过的路，都算数。' : '一些我想被看见的作品。'
+  props.kind === 'experience'
+    ? t('profile.showcase.experienceHeading')
+    : t('profile.showcase.worksHeading')
 )
 const lead = computed(() =>
   props.kind === 'experience'
-    ? '从合作到独立，这些经历塑造了我看问题的方式。点击卡片可以看到更完整的故事。'
-    : '每个项目都从一个具体的问题开始。点击卡片，了解它背后的思考与结果。'
+    ? t('profile.showcase.experienceLead')
+    : t('profile.showcase.worksLead')
 )
-const label = computed(() => (props.kind === 'experience' ? '职业履历' : '作品 / 项目'))
+const label = computed(() =>
+  props.kind === 'experience'
+    ? t('profile.showcase.experienceLabel')
+    : t('profile.showcase.worksLabel')
+)
 
 function coverStyle(item: ShowcaseCard) {
   return {
@@ -60,11 +67,11 @@ function open(card: ShowcaseCard) {
           <p v-if="item.subtitle" class="subtitle">{{ item.subtitle }}</p>
           <h3>{{ item.title }}</h3>
           <p class="desc">{{ item.description }}</p>
-          <span class="more">展开详情<span class="arrow">→</span></span>
+          <span class="more">{{ t('profile.showcase.more') }}<span class="arrow">→</span></span>
         </div>
       </article>
     </div>
-    <p v-else class="p-empty">还没有添加内容，可以在 Studio 中补充。</p>
+    <p v-else class="p-empty">{{ t('profile.showcase.empty') }}</p>
   </div>
 </template>
 

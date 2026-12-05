@@ -3,7 +3,9 @@ import type { BlockKey, Profile } from '~/types/profile'
 import { BLOCKS } from '~/utils/theme'
 import { createBlankProfile } from '~/utils/content'
 
-useHead({ title: 'Studio · 搭建我的主页 | PersonHub' })
+const { t, locale } = useI18n()
+
+useHead(() => ({ title: t('meta.studio') }))
 definePageMeta({ middleware: 'auth' })
 
 const { user: authUser, ensureSession, logout } = useAuth()
@@ -24,29 +26,37 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined
 let previewTimer: ReturnType<typeof setTimeout> | undefined
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 
-const tabs = [
-  { key: 'content', label: '内容' },
-  { key: 'theme', label: '主题' },
-  { key: 'settings', label: '设置' }
-] as const
+const tabs = computed<{ key: 'content' | 'theme' | 'settings'; label: string }[]>(() => [
+  { key: 'content', label: t('studio.tabs.content') },
+  { key: 'theme', label: t('studio.tabs.theme') },
+  { key: 'settings', label: t('studio.tabs.settings') }
+])
 
-const devices = [
-  { key: 'desktop', label: '桌面' },
-  { key: 'tablet', label: '平板' },
-  { key: 'mobile', label: '手机' }
-] as const
+const devices = computed<{ key: 'desktop' | 'tablet' | 'mobile'; label: string }[]>(() => [
+  { key: 'desktop', label: t('studio.devices.desktop') },
+  { key: 'tablet', label: t('studio.devices.tablet') },
+  { key: 'mobile', label: t('studio.devices.mobile') }
+])
 
 const deviceWidth = computed(() =>
   device.value === 'desktop' ? '100%' : device.value === 'tablet' ? '820px' : '390px'
 )
 
 const saveText = computed(() => {
-  if (saveState.value === 'saving') return '正在保存…'
-  if (saveState.value === 'saved') return `已自动保存 ${savedAt.value}`
-  return '编辑内容会自动保存'
+  if (saveState.value === 'saving') return t('studio.save.saving')
+  if (saveState.value === 'saved') return t('studio.save.saved', { time: savedAt.value })
+  return t('studio.save.idle')
 })
 
-const editorLabel = computed(() => BLOCKS.find((block) => block.key === selectedBlock.value)?.label ?? '')
+const editorLabel = computed(() =>
+  selectedBlock.value ? t(`blocks.${selectedBlock.value}.label`) : ''
+)
+
+function clock(): string {
+  return new Date().toLocaleTimeString(locale.value === 'en' ? 'en-US' : 'zh-CN', {
+    hour12: false
+  })
+}
 
 function normalize(profile: Profile): Profile {
   const next = deepClone(profile)
@@ -74,7 +84,9 @@ onMounted(async () => {
 
   draft.value = normalize(source)
   savedAt.value = draft.value.updatedAt
-    ? new Date(draft.value.updatedAt).toLocaleTimeString('zh-CN', { hour12: false })
+    ? new Date(draft.value.updatedAt).toLocaleTimeString(locale.value === 'en' ? 'en-US' : 'zh-CN', {
+        hour12: false
+      })
     : ''
   ready.value = true
   window.addEventListener('message', onPreviewReady)
@@ -98,7 +110,7 @@ watch(
       const snapshot = { ...deepClone(draft.value), updatedAt: new Date().toISOString() }
       saveDraft(snapshot)
       saveState.value = 'saved'
-      savedAt.value = saveClock()
+      savedAt.value = clock()
     }, 450)
     clearTimeout(previewTimer)
     previewTimer = setTimeout(sendProfile, 180)
@@ -123,6 +135,11 @@ function onPreviewReady(event: MessageEvent) {
 function onIframeLoad() {
   sendProfile()
 }
+
+watch(locale, () => {
+  if (!import.meta.client) return
+  iframeRef.value?.contentWindow?.location.reload()
+})
 
 function showToast(message: string) {
   toast.value = message
@@ -155,15 +172,15 @@ async function publish() {
   try {
     const saved = await publishProfile(deepClone(draft.value))
     saveDraft(saved)
-    savedAt.value = saveClock()
+    savedAt.value = clock()
     saveState.value = 'saved'
     const url = `${window.location.origin}/u/${saved.username}`
     if (navigator.clipboard) {
       navigator.clipboard.writeText(url).catch(() => undefined)
     }
-    showToast('已发布到云端，主页链接已复制')
+    showToast(t('studio.toast.published'))
   } catch {
-    showToast('发布失败：请检查后端服务或 Cloudflare KV 绑定')
+    showToast(t('studio.toast.publishFailed'))
   } finally {
     publishing.value = false
   }
@@ -178,12 +195,12 @@ function exportJson() {
   anchor.download = `personhub-${draft.value.username || 'profile'}.json`
   anchor.click()
   URL.revokeObjectURL(url)
-  showToast('已导出当前主页 JSON')
+  showToast(t('studio.toast.exported'))
 }
 
 async function resetDemo() {
   if (!draft.value) return
-  if (!window.confirm('确定要重置所有编辑内容吗？这会清除当前主页的全部内容。')) return
+  if (!window.confirm(t('studio.confirm.reset'))) return
   const username = draft.value.username
   const name = draft.value.name
   ready.value = false
@@ -194,11 +211,11 @@ async function resetDemo() {
     const saved = await publishProfile(deepClone(fresh))
     draft.value = saved
     saveDraft(saved)
-    showToast('已重置并同步到云端')
+    showToast(t('studio.toast.resetSynced'))
   } catch {
     draft.value = fresh
     saveDraft(fresh)
-    showToast('已重置本地内容，发布后可同步到云端')
+    showToast(t('studio.toast.resetLocal'))
   }
 
   savedAt.value = ''
@@ -209,7 +226,7 @@ async function resetDemo() {
 }
 
 async function onLogout() {
-  if (!window.confirm('确定要退出登录吗？未发布的草稿会保留在本地。')) return
+  if (!window.confirm(t('studio.confirm.logout'))) return
   await logout()
   await navigateTo('/login', { replace: true })
 }
@@ -225,22 +242,23 @@ async function onLogout() {
             <span class="logo-name">Person<em>Hub</em></span>
           </a>
           <span class="studio-badge">STUDIO</span>
-          <span class="doc-name">{{ draft.name || '未命名主页' }}</span>
+          <span class="doc-name">{{ draft.name || t('studio.namePlaceholder') }}</span>
         </div>
 
         <div class="top-right">
+          <SiteLocaleSwitcher />
           <div class="account-chip">
             <a class="account-mail" href="/account" :title="authUser?.email">
-              {{ authUser?.email || '账号设置' }}
+              {{ authUser?.email || t('studio.accountSettings') }}
             </a>
-            <button type="button" class="account-quit" @click="onLogout">退出</button>
+            <button type="button" class="account-quit" @click="onLogout">{{ t('studio.logout') }}</button>
           </div>
           <span class="save-state" :class="saveState">
             <i class="save-dot" />
             {{ saveText }}
           </span>
           <a class="btn btn-ghost btn-sm view-link" :href="`/u/${draft.username}`" target="_blank">
-            查看主页 ↗
+            {{ t('studio.view') }}
           </a>
           <button
             type="button"
@@ -248,7 +266,7 @@ async function onLogout() {
             :disabled="publishing"
             @click="publish"
           >
-            {{ publishing ? '发布中…' : '发布' }}
+            {{ publishing ? t('studio.publishing') : t('studio.publish') }}
           </button>
         </div>
       </header>
@@ -277,7 +295,7 @@ async function onLogout() {
                 @reorder="reorder"
               />
               <div class="sidebar-divider">
-                <span>编辑 · {{ editorLabel }}</span>
+                <span>{{ t('studio.divideLabel', { label: editorLabel }) }}</span>
               </div>
               <div class="editor-wrap">
                 <StudioHeroEditor v-if="selectedBlock === 'hero'" :profile="draft" />
@@ -310,7 +328,7 @@ async function onLogout() {
           </div>
 
           <div class="sidebar-foot">
-            <span>草稿保存在本地 · 发布后写入云端</span>
+            <span>{{ t('studio.draftFoot') }}</span>
           </div>
         </aside>
 
@@ -318,7 +336,7 @@ async function onLogout() {
           <div class="preview-toolbar">
             <div class="url-bar">
               <span class="lock" />
-              <span class="url-text">personhub.site/u/{{ draft.username || 'yourname' }}</span>
+              <span class="url-text">personhub.site/u/{{ draft.username || t('studio.preview.placeholder') }}</span>
             </div>
             <div class="seg device-seg">
               <button
@@ -331,14 +349,14 @@ async function onLogout() {
                 {{ item.label }}
               </button>
             </div>
-            <a class="open-link" :href="`/u/${draft.username}`" target="_blank">新窗口打开 ↗</a>
+            <a class="open-link" :href="`/u/${draft.username}`" target="_blank">{{ t('studio.preview.open') }}</a>
           </div>
 
           <div class="preview-stage">
             <div class="device-frame" :class="`is-${device}`" :style="{ width: deviceWidth }">
               <iframe
                 ref="iframeRef"
-                title="主页实时预览"
+                :title="t('studio.preview.title')"
                 src="/u/preview?preview=1"
                 @load="onIframeLoad"
               />
@@ -355,7 +373,7 @@ async function onLogout() {
     <template #fallback>
       <div class="studio-loading">
         <span class="loading-mark" />
-        正在加载 Studio…
+        {{ t('studio.loading') }}
       </div>
     </template>
   </ClientOnly>

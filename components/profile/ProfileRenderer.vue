@@ -3,6 +3,8 @@ import type { BlockKey, Profile, ShowcaseCard } from '~/types/profile'
 
 const props = defineProps<{ profile: Profile; preview?: boolean }>()
 
+const { t } = useI18n()
+
 const ALL_BLOCKS: BlockKey[] = ['hero', 'about', 'experience', 'works', 'links', 'interests', 'contact']
 
 const styleVars = computed(() => themeStyle(props.profile.theme))
@@ -107,12 +109,13 @@ onBeforeUnmount(() => {
             :class="{ 'is-active': activeBlock === key }"
             @click="navigate(key)"
           >
-            {{ BLOCK_LABEL[key] }}
+            {{ t(`blocks.${key}.label`) }}
           </button>
         </div>
 
-        <a v-if="!preview" href="/studio" class="nav-cta">搭建我的主页</a>
-        <button v-else type="button" class="nav-cta" @click="navigate('hero')">预览中</button>
+        <a v-if="!preview" href="/studio" class="nav-cta">{{ t('profile.nav.cta') }}</a>
+        <button v-else type="button" class="nav-cta" @click="navigate('hero')">{{ t('profile.nav.preview') }}</button>
+        <SiteLocaleSwitcher tone="theme" />
       </div>
     </nav>
 
@@ -157,12 +160,12 @@ onBeforeUnmount(() => {
           </span>
           <div>
             <strong>{{ profile.name }}</strong>
-            <small>© {{ year }} · {{ profile.subtitle || 'Personal Hub' }}</small>
+            <small>© {{ year }} · {{ profile.subtitle || t('profile.footer.fallbackSubtitle') }}</small>
           </div>
         </div>
         <div class="footer-right">
-          <a v-if="!preview" class="footer-link" href="/studio">也用 PersonHub 搭建我的主页 →</a>
-          <span v-if="!profile.removeBranding" class="made">由 PersonHub 创建</span>
+          <a v-if="!preview" class="footer-link" href="/studio">{{ t('profile.footer.buildLink') }}</a>
+          <span v-if="!profile.removeBranding" class="made">{{ t('profile.footer.madeBy') }}</span>
         </div>
       </div>
     </footer>
@@ -172,11 +175,11 @@ onBeforeUnmount(() => {
       type="button"
       class="toc-fab"
       :class="{ 'is-open': tocOpen }"
-      aria-label="打开页面目录"
+      :aria-label="t('profile.toc.fabAria')"
       @click="tocOpen = !tocOpen"
     >
       <span class="toc-bars"><i /><i /><i /></span>
-      <span>目录</span>
+      <span>{{ t('profile.toc.button') }}</span>
     </button>
 
     <Transition name="fade">
@@ -184,7 +187,7 @@ onBeforeUnmount(() => {
     </Transition>
     <Transition name="toc">
       <div v-if="tocOpen" class="toc-panel">
-        <p class="toc-title">页面目录</p>
+        <p class="toc-title">{{ t('profile.toc.title') }}</p>
         <button
           v-for="(key, i) in nonHeroBlocks"
           :key="key"
@@ -194,9 +197,9 @@ onBeforeUnmount(() => {
           @click="navigate(key)"
         >
           <span class="toc-index">{{ String(i + 1).padStart(2, '0') }}</span>
-          {{ BLOCK_LABEL[key] }}
+          {{ t(`blocks.${key}.label`) }}
         </button>
-        <button type="button" class="toc-item toc-top" @click="navigate('hero')">回到顶部 ↑</button>
+        <button type="button" class="toc-item toc-top" @click="navigate('hero')">{{ t('profile.toc.backTop') }}</button>
       </div>
     </Transition>
 
@@ -206,13 +209,13 @@ onBeforeUnmount(() => {
     </Transition>
     <Transition name="drawer">
       <aside v-if="selected" class="drawer" role="dialog" aria-modal="true">
-        <button type="button" class="drawer-close" aria-label="关闭" @click="selected = null">×</button>
+        <button type="button" class="drawer-close" :aria-label="t('profile.drawer.close')" @click="selected = null">×</button>
         <div class="drawer-cover" :style="coverStyle(selected.card)">
           <span v-if="selected.card.tag" class="drawer-tag">{{ selected.card.tag }}</span>
         </div>
         <div class="drawer-body">
           <p class="drawer-kicker">
-            {{ selected.kind === 'experience' ? '职业履历' : '作品 / 项目' }}
+            {{ selected.kind === 'experience' ? t('profile.drawer.experience') : t('profile.drawer.works') }}
             <template v-if="selected.card.period"> · {{ selected.card.period }}</template>
           </p>
           <h3>{{ selected.card.title }}</h3>
@@ -226,7 +229,7 @@ onBeforeUnmount(() => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            访问项目 ↗
+            {{ t('profile.drawer.link') }}
           </a>
         </div>
       </aside>

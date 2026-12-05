@@ -3,18 +3,19 @@ import type { Density, FontKey, Profile, TemplateKey, ThemeConfig } from '~/type
 import { DENSITIES, FONTS, TEMPLATE_HERO, TEMPLATES } from '~/utils/theme'
 
 const props = defineProps<{ profile: Profile }>()
+const { t } = useI18n()
 const theme = props.profile.theme
 const themeRef = computed(() => props.profile.theme)
 
-const colorFields: { key: 'primary' | 'accent' | 'text' | 'background'; label: string }[] = [
-  { key: 'primary', label: '主色' },
-  { key: 'accent', label: '辅色' },
-  { key: 'text', label: '文字色' },
-  { key: 'background', label: '背景色' }
-]
+const colorFields = computed<{ key: 'primary' | 'accent' | 'text' | 'background'; label: string }[]>(() => [
+  { key: 'primary', label: t('editors.theme.primary') },
+  { key: 'accent', label: t('editors.theme.accent') },
+  { key: 'text', label: t('editors.theme.text') },
+  { key: 'background', label: t('editors.theme.background') }
+])
 
-const fontEntries = Object.entries(FONTS) as [FontKey, { label: string; stack: string }][]
-const densityEntries = Object.entries(DENSITIES) as [Density, { label: string }][]
+const fontEntries = Object.keys(FONTS) as FontKey[]
+const densityEntries = Object.keys(DENSITIES) as Density[]
 
 function applyTemplate(template: { key: TemplateKey; theme: ThemeConfig }) {
   Object.assign(themeRef.value, template.theme)
@@ -35,13 +36,13 @@ function setColor(key: 'primary' | 'accent' | 'text' | 'background', value: stri
 <template>
   <div class="editor-panel">
     <div class="editor-heading">
-      <h3>主题与样式</h3>
-      <span class="counter">{{ TEMPLATES.find((t) => t.key === themeRef.template)?.name }}</span>
+      <h3>{{ t('editors.theme.heading') }}</h3>
+      <span class="counter">{{ t(`templates.${themeRef.template}.name`) }}</span>
     </div>
-    <p class="editor-tip">所有调整会实时应用到右侧预览。你可以从模板出发，再微调成自己的样子。</p>
+    <p class="editor-tip">{{ t('editors.theme.tip') }}</p>
 
     <div class="field">
-      <label>精选模板</label>
+      <label>{{ t('editors.theme.templates') }}</label>
       <div class="template-grid">
         <button
           v-for="tpl in TEMPLATES"
@@ -57,14 +58,14 @@ function setColor(key: 'primary' | 'accent' | 'text' | 'background', value: stri
             <i :style="{ background: tpl.theme.accent }" />
             <i :style="{ background: tpl.theme.text }" />
           </span>
-          <strong :style="{ color: tpl.theme.text }">{{ tpl.name }}</strong>
-          <small :style="{ color: tpl.theme.text }">{{ tpl.desc }}</small>
+          <strong :style="{ color: tpl.theme.text }">{{ t(`templates.${tpl.key}.name`) }}</strong>
+          <small :style="{ color: tpl.theme.text }">{{ t(`templates.${tpl.key}.desc`) }}</small>
         </button>
       </div>
     </div>
 
     <div class="field">
-      <label>配色</label>
+      <label>{{ t('editors.theme.colors') }}</label>
       <div class="color-list">
         <div v-for="item in colorFields" :key="item.key" class="color-item">
           <span>{{ item.label }}</span>
@@ -79,39 +80,39 @@ function setColor(key: 'primary' | 'accent' | 'text' | 'background', value: stri
     </div>
 
     <div class="field">
-      <label>字体方案</label>
+      <label>{{ t('editors.theme.fonts') }}</label>
       <div class="font-list">
         <button
-          v-for="[key, font] in fontEntries"
+          v-for="key in fontEntries"
           :key="key"
           type="button"
           class="font-btn"
           :class="{ 'is-active': theme.font === key }"
-          :style="{ fontFamily: font.stack }"
+          :style="{ fontFamily: FONTS[key].stack }"
           @click="theme.font = key"
         >
-          {{ font.label }}
+          {{ t(`fonts.${key}`) }}
         </button>
       </div>
     </div>
 
     <div class="field">
-      <label>密度</label>
+      <label>{{ t('editors.theme.density') }}</label>
       <div class="seg">
         <button
-          v-for="[key, density] in densityEntries"
+          v-for="key in densityEntries"
           :key="key"
           type="button"
           :class="{ 'is-active': theme.density === key }"
           @click="theme.density = key"
         >
-          {{ density.label }}
+          {{ t(`densities.${key}`) }}
         </button>
       </div>
     </div>
 
     <div class="field">
-      <label>圆角 <span class="field-hint">{{ theme.radius }}px</span></label>
+      <label>{{ t('editors.theme.radius') }} <span class="field-hint">{{ theme.radius }}px</span></label>
       <div class="range-row">
         <input v-model.number="theme.radius" type="range" min="4" max="32" step="1" />
       </div>

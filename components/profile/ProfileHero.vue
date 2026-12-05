@@ -3,6 +3,7 @@ import type { BlockKey, Profile } from '~/types/profile'
 
 const props = defineProps<{ profile: Profile }>()
 const emit = defineEmits<{ (e: 'navigate', block: BlockKey): void }>()
+const { t } = useI18n()
 
 const bg = computed(() => {
   if (props.profile.coverStyle === 'image' && props.profile.cover) {
@@ -47,16 +48,21 @@ function onImgError(event: Event) {
 
       <div class="hero-actions">
         <button type="button" class="hero-btn is-solid" @click="emit('navigate', 'works')">
-          看看我的作品
+          {{ t('profile.hero.works') }}
         </button>
         <button type="button" class="hero-btn is-ghost" @click="emit('navigate', 'contact')">
-          联系我
+          {{ t('profile.hero.contact') }}
         </button>
       </div>
     </div>
 
-    <button type="button" class="hero-scroll" aria-label="向下滚动" @click="emit('navigate', 'about')">
-      <span>向下滚动</span>
+    <button
+      type="button"
+      class="hero-scroll"
+      :aria-label="t('profile.hero.scrollAria')"
+      @click="emit('navigate', 'about')"
+    >
+      <span>{{ t('profile.hero.scroll') }}</span>
       <i />
     </button>
   </div>

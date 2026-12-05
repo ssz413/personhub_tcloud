@@ -1,5 +1,6 @@
 <script setup lang="ts">
-useHead({ title: '注册 | PersonHub' })
+const { t } = useI18n()
+useHead(() => ({ title: t('meta.register') }))
 
 const { user, ensureSession, register } = useAuth()
 
@@ -28,19 +29,19 @@ async function submit() {
   error.value = ''
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
-    error.value = '请输入有效的邮箱地址'
+    error.value = t('auth.register.invalidEmail')
     return
   }
   if (!/^[a-z0-9-]{1,24}$/.test(username.value)) {
-    error.value = '用户名需为 1-24 位小写字母、数字或连字符'
+    error.value = t('auth.register.invalidUsername')
     return
   }
   if (password.value.length < 8) {
-    error.value = '密码至少需要 8 位'
+    error.value = t('auth.register.shortPassword')
     return
   }
   if (password.value !== confirm.value) {
-    error.value = '两次输入的密码不一致'
+    error.value = t('auth.register.mismatch')
     return
   }
 
@@ -54,7 +55,7 @@ async function submit() {
     })
     await navigateTo('/studio', { replace: true })
   } catch (err) {
-    error.value = authErrorMessage(err)
+    error.value = authErrorMessage(err, t('auth.genericError'))
   } finally {
     submitting.value = false
   }
@@ -70,34 +71,37 @@ async function submit() {
       </a>
 
       <div class="auth-brand-copy">
-        <p class="auth-brand-eyebrow">CREATE YOUR ACCOUNT</p>
-        <h1>一个账号，<br />一个属于你的链接。</h1>
-        <p>注册后即可拥有独立的主页地址，用模块化区块聚合履历、作品、链接与联系方式。</p>
+        <p class="auth-brand-eyebrow">{{ t('auth.register.brandEyebrow') }}</p>
+        <h1>{{ t('auth.register.brandTitleLine1') }}<br />{{ t('auth.register.brandTitleLine2') }}</h1>
+        <p>{{ t('auth.register.brandDesc') }}</p>
         <ul class="auth-points">
-          <li>邮箱注册，无需手机号</li>
-          <li>独立主页地址 /u/yourname</li>
-          <li>随时修改密码与主页内容</li>
+          <li>{{ t('auth.register.point1') }}</li>
+          <li>{{ t('auth.register.point2') }}</li>
+          <li>{{ t('auth.register.point3') }}</li>
         </ul>
       </div>
 
-      <p class="auth-brand-foot">一个链接，展示全部的你。</p>
+      <p class="auth-brand-foot">{{ t('auth.register.brandFoot') }}</p>
     </aside>
 
     <main class="auth-main">
       <div class="auth-card">
-        <a class="auth-back" href="/">← 返回首页</a>
+        <div class="auth-topbar">
+          <a class="auth-back" href="/">{{ t('common.backHome') }}</a>
+          <SiteLocaleSwitcher />
+        </div>
 
         <div class="auth-head">
-          <span class="auth-kicker">Get started</span>
-          <h2>创建账号</h2>
-          <p>填写邮箱并设置密码，即可开始搭建你的个人主页。</p>
+          <span class="auth-kicker">{{ t('auth.register.kicker') }}</span>
+          <h2>{{ t('auth.register.heading') }}</h2>
+          <p>{{ t('auth.register.desc') }}</p>
         </div>
 
         <form class="auth-form" @submit.prevent="submit">
           <p v-if="error" class="auth-error">{{ error }}</p>
 
           <div class="field">
-            <label for="register-email">邮箱</label>
+            <label for="register-email">{{ t('auth.register.email') }}</label>
             <input
               id="register-email"
               v-model="email"
@@ -110,8 +114,8 @@ async function submit() {
 
           <div class="field">
             <label for="register-username">
-              用户名
-              <span class="field-hint">用于主页地址</span>
+              {{ t('auth.register.username') }}
+              <span class="field-hint">{{ t('auth.register.usernameHint') }}</span>
             </label>
             <input
               id="register-username"
@@ -130,8 +134,8 @@ async function submit() {
 
           <div class="field">
             <label for="register-name">
-              显示名称
-              <span class="field-hint">可选</span>
+              {{ t('auth.register.name') }}
+              <span class="field-hint">{{ t('common.optional') }}</span>
             </label>
             <input
               id="register-name"
@@ -139,14 +143,14 @@ async function submit() {
               class="input"
               type="text"
               maxlength="40"
-              placeholder="你的名字"
+              :placeholder="t('auth.register.namePlaceholder')"
             />
           </div>
 
           <div class="field">
             <label for="register-password">
-              密码
-              <span class="field-hint">至少 8 位</span>
+              {{ t('auth.register.password') }}
+              <span class="field-hint">{{ t('auth.register.passwordHint') }}</span>
             </label>
             <input
               id="register-password"
@@ -154,28 +158,30 @@ async function submit() {
               class="input"
               type="password"
               autocomplete="new-password"
-              placeholder="设置登录密码"
+              :placeholder="t('auth.register.passwordPlaceholder')"
             />
           </div>
 
           <div class="field">
-            <label for="register-confirm">确认密码</label>
+            <label for="register-confirm">{{ t('auth.register.confirm') }}</label>
             <input
               id="register-confirm"
               v-model="confirm"
               class="input"
               type="password"
               autocomplete="new-password"
-              placeholder="再次输入密码"
+              :placeholder="t('auth.register.confirmPlaceholder')"
             />
           </div>
 
           <button class="btn btn-accent auth-submit" type="submit" :disabled="submitting">
-            {{ submitting ? '创建中…' : '创建账号' }}
+            {{ submitting ? t('auth.register.submitting') : t('auth.register.submit') }}
           </button>
         </form>
 
-        <p class="auth-switch">已经有账号？<a href="/login">直接登录</a></p>
+        <p class="auth-switch">
+          {{ t('auth.register.switchText') }}<a href="/login">{{ t('auth.register.switchLink') }}</a>
+        </p>
       </div>
     </main>
   </div>

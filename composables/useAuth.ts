@@ -77,7 +77,7 @@ export function useAuth() {
   }
 }
 
-export function authErrorMessage(error: unknown): string {
+export function authErrorMessage(error: unknown, fallback = '操作失败，请稍后重试'): string {
   const err = error as { data?: { statusMessage?: string; message?: string }; statusMessage?: string }
-  return err?.data?.statusMessage || err?.data?.message || err?.statusMessage || '操作失败，请稍后重试'
+  return err?.data?.statusMessage || err?.data?.message || err?.statusMessage || fallback
 }

@@ -3,49 +3,50 @@ import type { Profile } from '~/types/profile'
 import { GRADIENTS } from '~/utils/content'
 
 const props = defineProps<{ profile: Profile }>()
+const { t } = useI18n()
 const profile = props.profile
 </script>
 
 <template>
   <div class="editor-panel">
     <div class="editor-heading">
-      <h3>首屏 Hero</h3>
+      <h3>{{ t('editors.hero.heading') }}</h3>
       <span class="counter" :class="{ 'is-over': profile.tagline.length > 80 }">
         {{ profile.tagline.length }}/80
       </span>
     </div>
-    <p class="editor-tip">访客看到的第一屏。用一句话说清你是谁、在做什么，比堆砌头衔更有效。</p>
+    <p class="editor-tip">{{ t('editors.hero.tip') }}</p>
 
     <div class="field">
-      <label>姓名</label>
-      <input v-model="profile.name" class="input" maxlength="20" placeholder="你的名字" />
+      <label>{{ t('editors.hero.name') }}</label>
+      <input v-model="profile.name" class="input" maxlength="20" :placeholder="t('editors.hero.namePlaceholder')" />
     </div>
 
     <div class="field">
-      <label>一句话宣言 <span class="field-hint">最多 80 字</span></label>
+      <label>{{ t('editors.hero.tagline') }} <span class="field-hint">{{ t('editors.hero.taglineHint') }}</span></label>
       <textarea
         v-model="profile.tagline"
         class="textarea"
         maxlength="80"
         rows="3"
-        placeholder="用一句你愿意反复读的话介绍自己"
+        :placeholder="t('editors.hero.taglinePlaceholder')"
       />
     </div>
 
     <div class="field">
-      <label>副标题 / 当前职位</label>
-      <input v-model="profile.subtitle" class="input" placeholder="例如：独立品牌设计师 · 上海" />
+      <label>{{ t('editors.hero.subtitle') }}</label>
+      <input v-model="profile.subtitle" class="input" :placeholder="t('editors.hero.subtitlePlaceholder')" />
     </div>
 
     <StudioImageField
       v-model="profile.avatar"
-      label="头像图片"
-      hint="留空使用渐变头像"
+      :label="t('editors.hero.avatar')"
+      :hint="t('editors.hero.avatarHint')"
       aspect="square"
     />
 
     <div class="field">
-      <label>头像渐变</label>
+      <label>{{ t('editors.hero.avatarGradient') }}</label>
       <div class="swatches">
         <button
           v-for="gradient in GRADIENTS"
@@ -54,28 +55,28 @@ const profile = props.profile
           class="swatch"
           :class="{ 'is-active': profile.avatarGradient === gradient }"
           :style="{ background: gradient }"
-          aria-label="选择头像渐变"
+          :aria-label="t('editors.hero.avatarGradientAria')"
           @click="profile.avatarGradient = gradient"
         />
       </div>
     </div>
 
     <div class="field">
-      <label>首屏背景类型</label>
+      <label>{{ t('editors.hero.coverType') }}</label>
       <div class="seg">
         <button
           type="button"
           :class="{ 'is-active': profile.coverStyle === 'gradient' }"
           @click="profile.coverStyle = 'gradient'"
         >
-          渐变背景
+          {{ t('editors.hero.coverGradientOption') }}
         </button>
         <button
           type="button"
           :class="{ 'is-active': profile.coverStyle === 'image' }"
           @click="profile.coverStyle = 'image'"
         >
-          图片背景
+          {{ t('editors.hero.coverImageOption') }}
         </button>
       </div>
     </div>
@@ -83,13 +84,13 @@ const profile = props.profile
     <StudioImageField
       v-if="profile.coverStyle === 'image'"
       v-model="profile.cover"
-      label="背景图片"
-      hint="建议使用横向图片"
+      :label="t('editors.hero.coverImage')"
+      :hint="t('editors.hero.coverImageHint')"
       aspect="wide"
     />
 
     <div class="field">
-      <label>背景渐变</label>
+      <label>{{ t('editors.hero.coverGradient') }}</label>
       <div class="swatches">
         <button
           v-for="gradient in GRADIENTS"
@@ -98,7 +99,7 @@ const profile = props.profile
           class="swatch"
           :class="{ 'is-active': profile.coverGradient === gradient }"
           :style="{ background: gradient }"
-          aria-label="选择背景渐变"
+          :aria-label="t('editors.hero.coverGradientAria')"
           @click="profile.coverGradient = gradient"
         />
       </div>
@@ -106,7 +107,7 @@ const profile = props.profile
 
     <div class="field">
       <label>
-        暗色遮罩
+        {{ t('editors.hero.overlay') }}
         <span class="field-hint">{{ Math.round(profile.overlay * 100) }}%</span>
       </label>
       <div class="range-row">
