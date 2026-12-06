@@ -252,6 +252,9 @@ const en: Messages = {
       link: 'Visit project ↗',
       close: 'Close'
     },
+    chapter: {
+      intro: 'Intro'
+    },
     hero: {
       works: 'See my work',
       contact: 'Contact me',
@@ -275,7 +278,9 @@ const en: Messages = {
       worksHeading: 'Some work I want to be seen.',
       worksLead: 'Every project starts with a concrete question. Click a card to learn about the thinking and the outcome.',
       more: 'View details',
-      empty: 'Nothing here yet. Add content in Studio.'
+      empty: 'Nothing here yet. Add content in Studio.',
+      storyHint: 'Keep scrolling to explore the work →',
+      storyProgress: '{current} / {total}'
     },
     links: {
       kicker: 'Links',
@@ -522,6 +527,7 @@ const en: Messages = {
       effects: {
         scrollReveal: { label: 'Scroll reveal', hint: 'Sections fade and rise as they enter the viewport' },
         heroParallax: { label: 'Hero parallax', hint: 'The background drifts while scrolling, with ambient glow' },
+        scrollStory: { label: 'Scroll story', hint: 'Pinned hero, horizontal work gallery and chapter counter' },
         textReveal: { label: 'Text reveal', hint: 'The hero name appears character by character, then the tagline' },
         hoverLift: { label: 'Hover lift', hint: 'Cards tilt in 3D with a moving highlight on hover' },
         introCurtain: { label: 'Intro curtain', hint: 'A short curtain reveal on the first visit' },

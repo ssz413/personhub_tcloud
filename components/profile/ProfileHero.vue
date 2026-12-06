@@ -2,19 +2,22 @@
 import type { BlockKey, Profile } from '~/types/profile'
 import { hasMotion, motionOf } from '~/utils/motion'
 
-const props = defineProps<{ profile: Profile }>()
+const props = defineProps<{ profile: Profile; story?: boolean }>()
 const emit = defineEmits<{ (e: 'navigate', block: BlockKey): void }>()
 const { t } = useI18n()
 
 const motion = computed(() => motionOf(props.profile))
 const animated = computed(() => hasMotion(props.profile))
 const parallaxEnabled = computed(() => motion.value.heroParallax)
+const storyEnabled = computed(() => Boolean(props.story))
 const textRevealEnabled = computed(() => motion.value.textReveal)
 const nameChars = computed(() => [...props.profile.name])
 const taglineChunks = computed(
   () => props.profile.tagline.match(/[\u4e00-\u9fa5]|[^\s\u4e00-\u9fa5]+|\s+/g) ?? []
 )
 const parallax = ref(0)
+const storyProgress = ref(0)
+const heroEl = ref<HTMLElement | null>(null)
 let rafId = 0
 
 const bg = computed(() => {
@@ -35,46 +38,62 @@ function onImgError(event: Event) {
   ;(event.target as HTMLImageElement).style.display = 'none'
 }
 
-function onParallaxScroll() {
+function onScrollFrame() {
   if (rafId) return
   rafId = requestAnimationFrame(() => {
     rafId = 0
-    parallax.value = Math.min(window.scrollY * 0.22, window.innerHeight)
+    if (parallaxEnabled.value) {
+      parallax.value = Math.min(window.scrollY * 0.22, window.innerHeight)
+    }
+    if (storyEnabled.value && heroEl.value?.parentElement) {
+      const parent = heroEl.value.parentElement
+      const total = parent.offsetHeight - window.innerHeight
+      const top = parent.getBoundingClientRect().top
+      storyProgress.value = total > 0 ? Math.min(1, Math.max(0, -top / total)) : 0
+    }
   })
 }
 
-function setupParallax() {
+function setupScroll() {
   if (!import.meta.client) return
-  window.removeEventListener('scroll', onParallaxScroll)
-  if (!parallaxEnabled.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  window.removeEventListener('scroll', onScrollFrame)
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     parallax.value = 0
+    storyProgress.value = 0
     return
   }
-  window.addEventListener('scroll', onParallaxScroll, { passive: true })
-  onParallaxScroll()
+  if (!parallaxEnabled.value && !storyEnabled.value) {
+    parallax.value = 0
+    storyProgress.value = 0
+    return
+  }
+  window.addEventListener('scroll', onScrollFrame, { passive: true })
+  onScrollFrame()
 }
 
 onMounted(() => {
-  setupParallax()
+  setupScroll()
 })
 
-watch(parallaxEnabled, () => setupParallax())
+watch([parallaxEnabled, storyEnabled], () => setupScroll())
 
 onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onParallaxScroll)
+  window.removeEventListener('scroll', onScrollFrame)
   if (rafId) cancelAnimationFrame(rafId)
 })
 </script>
 
 <template>
   <div
+    ref="heroEl"
     class="hero"
     :class="{
       'is-animated': animated,
       'is-parallax': parallaxEnabled,
+      'is-story': storyEnabled,
       'has-text-reveal': textRevealEnabled
     }"
-    :style="{ '--hero-parallax': `${parallax}px` }"
+    :style="{ '--hero-parallax': `${parallax}px`, '--story-progress': storyProgress }"
   >
     <div class="hero-bg" :style="bg" />
     <div class="hero-scrim" :style="{ background: scrim }" />
@@ -172,6 +191,30 @@ onBeforeUnmount(() => {
   animation: none;
   transform: translate3d(0, var(--hero-parallax, 0px), 0) scale(1.1);
   will-change: transform;
+}
+
+.hero.is-story .hero-bg {
+  animation: none;
+}
+
+.hero.is-story:not(.is-parallax) .hero-bg {
+  transform: scale(calc(1.02 + var(--story-progress, 0) * 0.14));
+  will-change: transform;
+}
+
+.hero.is-story.is-parallax .hero-bg {
+  transform: translate3d(0, var(--hero-parallax, 0px), 0) scale(calc(1.1 + var(--story-progress, 0) * 0.12));
+  will-change: transform;
+}
+
+.hero.is-story .hero-inner {
+  transform: translateY(calc(var(--story-progress, 0) * -26px)) scale(calc(1 - var(--story-progress, 0) * 0.06));
+  opacity: calc(1 - var(--story-progress, 0) * 0.55);
+  will-change: transform, opacity;
+}
+
+.hero.is-story .hero-scroll {
+  opacity: calc(1 - var(--story-progress, 0) * 1.8);
 }
 
 .hero-aurora {
@@ -322,6 +365,16 @@ onBeforeUnmount(() => {
   }
 
   .hero.is-animated .hero-bg {
+    animation: none;
+  }
+
+  .hero.is-story .hero-inner {
+    transform: none;
+    opacity: 1;
+  }
+
+  .hero.is-story .hero-bg {
+    transform: scale(1.02);
     animation: none;
   }
 }

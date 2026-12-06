@@ -74,7 +74,8 @@ function sanitizeMotion(value: unknown): MotionConfig {
     hoverLift: Boolean(raw.hoverLift),
     textReveal: Boolean(raw.textReveal),
     introCurtain: Boolean(raw.introCurtain),
-    cursorFollow: Boolean(raw.cursorFollow)
+    cursorFollow: Boolean(raw.cursorFollow),
+    scrollStory: Boolean(raw.scrollStory)
   }
 }
 

@@ -225,6 +225,9 @@ const zh = {
       link: '访问项目 ↗',
       close: '关闭'
     },
+    chapter: {
+      intro: '序章'
+    },
     hero: {
       works: '看看我的作品',
       contact: '联系我',
@@ -248,7 +251,9 @@ const zh = {
       worksHeading: '一些我想被看见的作品。',
       worksLead: '每个项目都从一个具体的问题开始。点击卡片，了解它背后的思考与结果。',
       more: '展开详情',
-      empty: '还没有添加内容，可以在 Studio 中补充。'
+      empty: '还没有添加内容，可以在 Studio 中补充。',
+      storyHint: '继续滚动，横向浏览作品 →',
+      storyProgress: '{current} / {total}'
     },
     links: {
       kicker: '链接聚合',
@@ -495,6 +500,7 @@ const zh = {
       effects: {
         scrollReveal: { label: '滚动渐显', hint: '区块进入视口时淡入上移' },
         heroParallax: { label: '首屏视差', hint: '滚动时背景缓慢移动，叠加流光光斑' },
+        scrollStory: { label: '滚动叙事', hint: '首屏固定、作品区横向滚动、章节编号跟随' },
         textReveal: { label: '文字逐字显现', hint: '首屏姓名逐字浮现，宣言逐词上浮' },
         hoverLift: { label: '悬浮抬升', hint: '卡片悬停时 3D 倾斜并出现高光' },
         introCurtain: { label: '开场幕布', hint: '首次访问时播放一段揭幕动画' },

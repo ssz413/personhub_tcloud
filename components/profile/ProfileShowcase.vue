@@ -29,6 +29,89 @@ const label = computed(() =>
     : t('profile.showcase.worksLabel')
 )
 
+const storyEnabled = computed(
+  () => props.kind === 'works' && Boolean(props.profile.motion?.scrollStory)
+)
+const storyOuter = ref<HTMLElement | null>(null)
+const storyTrack = ref<HTMLElement | null>(null)
+const storyActive = ref(false)
+const shift = ref(0)
+const maxShift = ref(0)
+let storyRaf = 0
+
+const storyProgress = computed(() => (maxShift.value > 0 ? shift.value / maxShift.value : 0))
+const storyIndex = computed(() =>
+  items.value.length > 1
+    ? Math.min(items.value.length - 1, Math.round(storyProgress.value * (items.value.length - 1)))
+    : 0
+)
+
+function storyMediaOk(): boolean {
+  if (!import.meta.client) return false
+  return (
+    window.matchMedia('(min-width: 768px) and (hover: hover)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+async function measureStory() {
+  if (!import.meta.client) return
+  const active = storyEnabled.value && items.value.length > 1 && storyMediaOk()
+  storyActive.value = active
+  await nextTick()
+  const outer = storyOuter.value
+  const track = storyTrack.value
+  if (!active || !outer || !track) {
+    outer?.style.removeProperty('height')
+    shift.value = 0
+    maxShift.value = 0
+    return
+  }
+  maxShift.value = Math.max(0, track.scrollWidth - window.innerWidth)
+  outer.style.height = `${window.innerHeight + maxShift.value}px`
+  updateStory()
+}
+
+function updateStory() {
+  const outer = storyOuter.value
+  if (!storyActive.value || !outer) return
+  const total = outer.offsetHeight - window.innerHeight
+  const top = outer.getBoundingClientRect().top
+  const progress = total > 0 ? Math.min(1, Math.max(0, -top / total)) : 0
+  shift.value = progress * maxShift.value
+}
+
+function onStoryScroll() {
+  if (!storyActive.value || storyRaf) return
+  storyRaf = requestAnimationFrame(() => {
+    storyRaf = 0
+    updateStory()
+  })
+}
+
+function onStoryResize() {
+  void measureStory()
+}
+
+onMounted(() => {
+  void measureStory()
+  window.addEventListener('resize', onStoryResize)
+  window.addEventListener('scroll', onStoryScroll, { passive: true })
+})
+
+watch(
+  () => [storyEnabled.value, items.value.length],
+  () => {
+    void measureStory()
+  }
+)
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onStoryResize)
+  window.removeEventListener('scroll', onStoryScroll)
+  if (storyRaf) cancelAnimationFrame(storyRaf)
+})
+
 function coverStyle(item: ShowcaseCard) {
   return {
     backgroundImage: item.cover ? `url("${item.cover}"), ${item.gradient}` : item.gradient
@@ -48,29 +131,56 @@ function open(card: ShowcaseCard) {
       <p class="p-lead">{{ lead }}</p>
     </header>
 
-    <div v-if="items.length" class="grid">
-      <article
-        v-for="item in items"
-        :key="item.id"
-        class="card"
-        data-tilt
-        role="button"
-        tabindex="0"
-        @click="open(item)"
-        @keydown.enter.prevent="open(item)"
-        @keydown.space.prevent="open(item)"
-      >
-        <div class="cover" :style="coverStyle(item)">
-          <span v-if="item.tag" class="tag">{{ item.tag }}</span>
-          <span v-if="item.period" class="period">{{ item.period }}</span>
+    <div
+      v-if="items.length"
+      ref="storyOuter"
+      class="works-story"
+      :class="{ 'is-story': storyActive }"
+    >
+      <div class="story-sticky">
+        <div
+          ref="storyTrack"
+          class="grid"
+          :class="{ 'story-track': storyActive }"
+          :style="storyActive ? { transform: `translate3d(-${shift}px, 0, 0)` } : undefined"
+        >
+          <article
+            v-for="item in items"
+            :key="item.id"
+            class="card"
+            data-tilt
+            role="button"
+            tabindex="0"
+            @click="open(item)"
+            @keydown.enter.prevent="open(item)"
+            @keydown.space.prevent="open(item)"
+          >
+            <div class="cover" :style="coverStyle(item)">
+              <span v-if="item.tag" class="tag">{{ item.tag }}</span>
+              <span v-if="item.period" class="period">{{ item.period }}</span>
+            </div>
+            <div class="body">
+              <p v-if="item.subtitle" class="subtitle">{{ item.subtitle }}</p>
+              <h3>{{ item.title }}</h3>
+              <p class="desc">{{ item.description }}</p>
+              <span class="more">{{ t('profile.showcase.more') }}<span class="arrow">→</span></span>
+            </div>
+          </article>
         </div>
-        <div class="body">
-          <p v-if="item.subtitle" class="subtitle">{{ item.subtitle }}</p>
-          <h3>{{ item.title }}</h3>
-          <p class="desc">{{ item.description }}</p>
-          <span class="more">{{ t('profile.showcase.more') }}<span class="arrow">→</span></span>
+
+        <div v-if="storyActive" class="story-meta">
+          <span class="story-hint">{{ t('profile.showcase.storyHint') }}</span>
+          <span class="story-meter"><i :style="{ width: `${storyProgress * 100}%` }" /></span>
+          <span class="story-count">
+            {{
+              t('profile.showcase.storyProgress', {
+                current: String(storyIndex + 1).padStart(2, '0'),
+                total: String(items.length).padStart(2, '0')
+              })
+            }}
+          </span>
         </div>
-      </article>
+      </div>
     </div>
     <p v-else class="p-empty">{{ t('profile.showcase.empty') }}</p>
   </div>
@@ -81,6 +191,73 @@ function open(card: ShowcaseCard) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: var(--p-gap);
+}
+
+.works-story.is-story {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.works-story.is-story .story-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.works-story.is-story .grid.story-track {
+  display: flex;
+  grid-template-columns: none;
+  width: max-content;
+  gap: clamp(16px, 2vw, 28px);
+  padding: 0 clamp(20px, 5vw, 64px);
+  will-change: transform;
+}
+
+.works-story.is-story .card {
+  width: min(58vw, 560px);
+  flex: 0 0 auto;
+}
+
+.works-story.is-story .story-meta {
+  position: absolute;
+  left: clamp(20px, 5vw, 64px);
+  right: clamp(20px, 5vw, 64px);
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--p-muted);
+  pointer-events: none;
+}
+
+.story-hint {
+  white-space: nowrap;
+}
+
+.story-meter {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--p-border);
+}
+
+.story-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--p-primary);
+  transition: width 0.1s linear;
+}
+
+.story-count {
+  white-space: nowrap;
+  color: var(--p-text);
 }
 
 .card {

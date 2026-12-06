@@ -7,7 +7,8 @@ export const DEFAULT_MOTION: MotionConfig = {
   hoverLift: false,
   textReveal: false,
   introCurtain: false,
-  cursorFollow: false
+  cursorFollow: false,
+  scrollStory: false
 }
 
 type MotionEffectKey = Exclude<keyof MotionConfig, 'preset'>
@@ -26,7 +27,8 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       hoverLift: false,
       textReveal: false,
       introCurtain: false,
-      cursorFollow: false
+      cursorFollow: false,
+      scrollStory: false
     }
   },
   {
@@ -37,7 +39,8 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       hoverLift: true,
       textReveal: false,
       introCurtain: false,
-      cursorFollow: false
+      cursorFollow: false,
+      scrollStory: false
     }
   },
   {
@@ -48,7 +51,8 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       hoverLift: true,
       textReveal: true,
       introCurtain: true,
-      cursorFollow: true
+      cursorFollow: true,
+      scrollStory: true
     }
   }
 ]
@@ -56,6 +60,7 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
 export const MOTION_EFFECTS: MotionEffectKey[] = [
   'scrollReveal',
   'heroParallax',
+  'scrollStory',
   'textReveal',
   'hoverLift',
   'introCurtain',

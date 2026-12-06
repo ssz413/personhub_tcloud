@@ -569,7 +569,8 @@ export const mockProfiles: Record<string, Profile> = {
       hoverLift: true,
       textReveal: true,
       introCurtain: true,
-      cursorFollow: true
+      cursorFollow: true,
+      scrollStory: true
     },
     blockOrder: [...ALL_BLOCKS],
     hiddenBlocks: [],

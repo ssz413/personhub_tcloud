@@ -23,6 +23,7 @@ export interface MotionConfig {
   textReveal: boolean
   introCurtain: boolean
   cursorFollow: boolean
+  scrollStory: boolean
 }
 
 export type PlatformKey =

@@ -21,6 +21,7 @@ const nonHeroBlocks = computed(() => visibleBlocks.value.filter((key) => key !==
 const year = new Date().getFullYear()
 
 const motion = computed(() => motionOf(props.profile))
+const storyEnabled = computed(() => motion.value.scrollStory)
 const motionReady = ref(false)
 let revealObserver: IntersectionObserver | null = null
 
@@ -65,6 +66,14 @@ const activeBlock = ref<BlockKey>('')
 const progress = ref(0)
 const tocOpen = ref(false)
 const selected = ref<{ card: ShowcaseCard; kind: 'experience' | 'works' } | null>(null)
+
+const chapterIndex = computed(() =>
+  activeBlock.value ? String(nonHeroBlocks.value.indexOf(activeBlock.value) + 1).padStart(2, '0') : '00'
+)
+const chapterLabel = computed(() =>
+  activeBlock.value ? t(`blocks.${activeBlock.value}.label`) : t('profile.chapter.intro')
+)
+const chapterTotal = computed(() => String(nonHeroBlocks.value.length).padStart(2, '0'))
 
 const showIntro = ref(false)
 const showCursor = ref(false)
@@ -287,6 +296,13 @@ onBeforeUnmount(() => {
 
     <div class="scroll-progress" :style="{ width: `${progress}%` }" />
 
+    <div v-if="storyEnabled" class="chapter" aria-hidden="true">
+      <span class="chapter-num">{{ chapterIndex }}</span>
+      <span class="chapter-line" />
+      <span class="chapter-name">{{ chapterLabel }}</span>
+      <span class="chapter-total">/ {{ chapterTotal }}</span>
+    </div>
+
     <nav class="p-nav">
       <div class="nav-inner">
         <button type="button" class="nav-brand" @click="navigate('hero')">
@@ -316,8 +332,8 @@ onBeforeUnmount(() => {
     </nav>
 
     <main class="p-main">
-      <section v-if="visibleBlocks.includes('hero')" id="block-hero">
-        <ProfileHero :profile="profile" @navigate="navigate" />
+      <section v-if="visibleBlocks.includes('hero')" id="block-hero" :class="{ 'hero-story': storyEnabled }">
+        <ProfileHero :profile="profile" :story="storyEnabled" @navigate="navigate" />
       </section>
 
       <section
@@ -441,7 +457,67 @@ onBeforeUnmount(() => {
   color: var(--p-text);
   font-family: var(--p-font);
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* ---------- scroll story ---------- */
+.hero-story {
+  position: relative;
+}
+
+@media (min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-story {
+    height: 160vh;
+  }
+
+  .hero-story :deep(.hero) {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 100vh;
+  }
+}
+
+.chapter {
+  position: fixed;
+  top: 84px;
+  left: clamp(16px, 3vw, 34px);
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--p-faint);
+  pointer-events: none;
+}
+
+.chapter-num {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--p-text);
+}
+
+.chapter-line {
+  width: 26px;
+  height: 1px;
+  background: var(--p-border);
+}
+
+.chapter-name {
+  color: var(--p-muted);
+}
+
+.chapter-total {
+  color: var(--p-faint);
+}
+
+@media (max-width: 767px) {
+  .chapter {
+    display: none;
+  }
 }
 
 /* ---------- motion pack ---------- */
@@ -462,7 +538,8 @@ onBeforeUnmount(() => {
   opacity: 1;
   transform: none;
   clip-path: inset(0);
-  filter: blur(0);
+  filter: none;
+  will-change: auto;
 }
 
 .profile-root.motion-reveal [data-reveal] :deep(.p-num) {
