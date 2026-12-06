@@ -490,13 +490,15 @@ const zh = {
       presets: {
         none: { label: '关闭', desc: '保持静态，加载最快' },
         subtle: { label: '轻盈', desc: '滚动渐显与卡片悬浮' },
-        cinematic: { label: '电影感', desc: '视差、文字与滚动动效全开' }
+        cinematic: { label: '电影感', desc: '开场幕布、视差、文字与光标全开' }
       },
       effects: {
         scrollReveal: { label: '滚动渐显', hint: '区块进入视口时淡入上移' },
-        heroParallax: { label: '首屏视差', hint: '滚动时背景缓慢移动' },
-        textReveal: { label: '文字逐字显现', hint: '首屏姓名逐字浮现' },
-        hoverLift: { label: '悬浮抬升', hint: '卡片悬停时轻微抬升' }
+        heroParallax: { label: '首屏视差', hint: '滚动时背景缓慢移动，叠加流光光斑' },
+        textReveal: { label: '文字逐字显现', hint: '首屏姓名逐字浮现，宣言逐词上浮' },
+        hoverLift: { label: '悬浮抬升', hint: '卡片悬停时 3D 倾斜并出现高光' },
+        introCurtain: { label: '开场幕布', hint: '首次访问时播放一段揭幕动画' },
+        cursorFollow: { label: '光标跟随', hint: '桌面端自定义光标，悬停时放大' }
       }
     }
   },

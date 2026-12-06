@@ -11,6 +11,9 @@ const animated = computed(() => hasMotion(props.profile))
 const parallaxEnabled = computed(() => motion.value.heroParallax)
 const textRevealEnabled = computed(() => motion.value.textReveal)
 const nameChars = computed(() => [...props.profile.name])
+const taglineChunks = computed(
+  () => props.profile.tagline.match(/[\u4e00-\u9fa5]|[^\s\u4e00-\u9fa5]+|\s+/g) ?? []
+)
 const parallax = ref(0)
 let rafId = 0
 
@@ -76,6 +79,11 @@ onBeforeUnmount(() => {
     <div class="hero-bg" :style="bg" />
     <div class="hero-scrim" :style="{ background: scrim }" />
     <div class="hero-texture" />
+    <div v-if="parallaxEnabled" class="hero-aurora" aria-hidden="true">
+      <span class="aurora a" />
+      <span class="aurora b" />
+      <span class="aurora c" />
+    </div>
 
     <div class="hero-inner">
       <div class="hero-avatar">
@@ -96,18 +104,28 @@ onBeforeUnmount(() => {
             v-for="(char, index) in nameChars"
             :key="index"
             class="hero-char"
-            :style="{ animationDelay: `${index * 45}ms` }"
+            :style="{ '--char-delay': `${index * 45}ms` }"
           >{{ char === ' ' ? '\u00A0' : char }}</span>
         </template>
         <template v-else>{{ profile.name }}</template>
       </h1>
-      <p class="hero-tagline">{{ profile.tagline }}</p>
+      <p v-if="profile.tagline" class="hero-tagline">
+        <template v-if="textRevealEnabled">
+          <span
+            v-for="(chunk, index) in taglineChunks"
+            :key="index"
+            class="tagline-word"
+            :style="{ animationDelay: `${280 + index * 26}ms` }"
+          >{{ /^\s+$/.test(chunk) ? '\u00A0' : chunk }}</span>
+        </template>
+        <template v-else>{{ profile.tagline }}</template>
+      </p>
 
       <div class="hero-actions">
-        <button type="button" class="hero-btn is-solid" @click="emit('navigate', 'works')">
+        <button type="button" class="hero-btn is-solid" data-magnetic @click="emit('navigate', 'works')">
           {{ t('profile.hero.works') }}
         </button>
-        <button type="button" class="hero-btn is-ghost" @click="emit('navigate', 'contact')">
+        <button type="button" class="hero-btn is-ghost" data-magnetic @click="emit('navigate', 'contact')">
           {{ t('profile.hero.contact') }}
         </button>
       </div>
@@ -156,47 +174,154 @@ onBeforeUnmount(() => {
   will-change: transform;
 }
 
+.hero-aurora {
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.aurora {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(60px);
+  mix-blend-mode: screen;
+}
+
+.aurora.a {
+  width: 58%;
+  height: 58%;
+  left: 2%;
+  top: 4%;
+  background: radial-gradient(circle, var(--p-accent), transparent 66%);
+  animation: auroraA 16s ease-in-out infinite alternate;
+}
+
+.aurora.b {
+  width: 48%;
+  height: 48%;
+  right: 2%;
+  top: 18%;
+  background: radial-gradient(circle, var(--p-primary), transparent 66%);
+  animation: auroraB 20s ease-in-out infinite alternate;
+}
+
+.aurora.c {
+  width: 42%;
+  height: 42%;
+  left: 32%;
+  bottom: -6%;
+  opacity: 0.4;
+  background: radial-gradient(circle, #fff, transparent 62%);
+  animation: auroraC 24s ease-in-out infinite alternate;
+}
+
 .hero-char {
   display: inline-block;
   opacity: 0;
-  transform: translateY(0.45em);
-  animation: charRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform: translateY(0.5em) rotateX(-70deg) scale(0.94);
+  transform-origin: 50% 100%;
+  filter: blur(6px);
+  animation: charRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.hero.has-text-reveal .hero-name {
+.hero.is-animated.has-text-reveal .hero-name {
   animation: none;
 }
 
-.hero.has-text-reveal .hero-tagline {
-  animation: textFade 0.9s 0.4s both;
+.hero.is-animated.has-text-reveal .hero-char {
+  background: linear-gradient(100deg, #fff 10%, var(--p-accent) 50%, #fff 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation:
+    charRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
+    nameShimmer 6s 1.6s ease-in-out infinite;
+  animation-delay: var(--char-delay, 0ms), 1.6s;
+}
+
+.hero.is-animated.has-text-reveal .hero-tagline {
+  animation: none;
+}
+
+.tagline-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.7em);
+  animation: wordRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes charRise {
   to {
     opacity: 1;
     transform: none;
+    filter: blur(0);
   }
 }
 
-@keyframes textFade {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
+@keyframes wordRise {
   to {
     opacity: 1;
     transform: none;
   }
 }
 
+@keyframes nameShimmer {
+  0%,
+  55% {
+    background-position: 100% 50%;
+  }
+  85%,
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes auroraA {
+  to {
+    transform: translate3d(9%, 7%, 0) scale(1.18);
+  }
+}
+
+@keyframes auroraB {
+  to {
+    transform: translate3d(-8%, 10%, 0) scale(1.12);
+  }
+}
+
+@keyframes auroraC {
+  to {
+    transform: translate3d(6%, -8%, 0) scale(1.2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-aurora {
+    display: none;
+  }
+
   .hero-char {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: inherit;
+  }
+
+  .tagline-word {
     animation: none;
     opacity: 1;
     transform: none;
   }
 
-  .hero.has-text-reveal .hero-tagline {
+  .hero.is-animated .hero-bg {
     animation: none;
   }
 }

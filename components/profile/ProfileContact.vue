@@ -44,6 +44,7 @@ async function copy(text: string, key: string) {
         v-for="item in items"
         :key="item.key"
         class="contact-card"
+        data-tilt
         :href="item.href"
         :class="{ 'is-copy': item.copy }"
         @click="item.copy ? copy(item.value, item.key) : undefined"

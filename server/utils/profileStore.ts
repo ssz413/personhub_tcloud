@@ -28,7 +28,7 @@ function profileKey(username: string): string {
 
 /** 兼容旧数据：缺少动效配置时补全默认值 */
 function withDefaults(profile: Profile): Profile {
-  return { ...profile, motion: profile.motion ?? { ...DEFAULT_MOTION } }
+  return { ...profile, motion: { ...DEFAULT_MOTION, ...(profile.motion ?? {}) } }
 }
 
 export async function readProfile(username: string): Promise<Profile | null> {
@@ -72,7 +72,9 @@ function sanitizeMotion(value: unknown): MotionConfig {
     heroParallax: Boolean(raw.heroParallax),
     scrollReveal: Boolean(raw.scrollReveal),
     hoverLift: Boolean(raw.hoverLift),
-    textReveal: Boolean(raw.textReveal)
+    textReveal: Boolean(raw.textReveal),
+    introCurtain: Boolean(raw.introCurtain),
+    cursorFollow: Boolean(raw.cursorFollow)
   }
 }
 

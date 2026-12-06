@@ -517,13 +517,15 @@ const en: Messages = {
       presets: {
         none: { label: 'Off', desc: 'Stay static and load fastest' },
         subtle: { label: 'Subtle', desc: 'Scroll reveal and card lift' },
-        cinematic: { label: 'Cinematic', desc: 'Parallax, text and scroll effects all on' }
+        cinematic: { label: 'Cinematic', desc: 'Intro curtain, parallax, text and cursor all on' }
       },
       effects: {
         scrollReveal: { label: 'Scroll reveal', hint: 'Sections fade and rise as they enter the viewport' },
-        heroParallax: { label: 'Hero parallax', hint: 'The background drifts slowly while scrolling' },
-        textReveal: { label: 'Text reveal', hint: 'The hero name appears character by character' },
-        hoverLift: { label: 'Hover lift', hint: 'Cards lift slightly on hover' }
+        heroParallax: { label: 'Hero parallax', hint: 'The background drifts while scrolling, with ambient glow' },
+        textReveal: { label: 'Text reveal', hint: 'The hero name appears character by character, then the tagline' },
+        hoverLift: { label: 'Hover lift', hint: 'Cards tilt in 3D with a moving highlight on hover' },
+        introCurtain: { label: 'Intro curtain', hint: 'A short curtain reveal on the first visit' },
+        cursorFollow: { label: 'Cursor follow', hint: 'A custom cursor on desktop that expands over links' }
       }
     }
   },

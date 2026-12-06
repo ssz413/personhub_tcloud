@@ -53,6 +53,7 @@ function open(card: ShowcaseCard) {
         v-for="item in items"
         :key="item.id"
         class="card"
+        data-tilt
         role="button"
         tabindex="0"
         @click="open(item)"

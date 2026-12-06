@@ -5,7 +5,9 @@ export const DEFAULT_MOTION: MotionConfig = {
   heroParallax: false,
   scrollReveal: false,
   hoverLift: false,
-  textReveal: false
+  textReveal: false,
+  introCurtain: false,
+  cursorFollow: false
 }
 
 type MotionEffectKey = Exclude<keyof MotionConfig, 'preset'>
@@ -22,7 +24,9 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       heroParallax: false,
       scrollReveal: false,
       hoverLift: false,
-      textReveal: false
+      textReveal: false,
+      introCurtain: false,
+      cursorFollow: false
     }
   },
   {
@@ -31,7 +35,9 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       heroParallax: false,
       scrollReveal: true,
       hoverLift: true,
-      textReveal: false
+      textReveal: false,
+      introCurtain: false,
+      cursorFollow: false
     }
   },
   {
@@ -40,7 +46,9 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       heroParallax: true,
       scrollReveal: true,
       hoverLift: true,
-      textReveal: true
+      textReveal: true,
+      introCurtain: true,
+      cursorFollow: true
     }
   }
 ]
@@ -49,18 +57,19 @@ export const MOTION_EFFECTS: MotionEffectKey[] = [
   'scrollReveal',
   'heroParallax',
   'textReveal',
-  'hoverLift'
+  'hoverLift',
+  'introCurtain',
+  'cursorFollow'
 ]
 
 export function motionOf(profile: Profile): MotionConfig {
-  return profile.motion ?? DEFAULT_MOTION
+  if (!profile.motion) return DEFAULT_MOTION
+  return { ...DEFAULT_MOTION, ...profile.motion }
 }
 
 export function hasMotion(profile: Profile): boolean {
   const motion = motionOf(profile)
-  return (
-    motion.heroParallax || motion.scrollReveal || motion.hoverLift || motion.textReveal
-  )
+  return MOTION_EFFECTS.some((key) => motion[key])
 }
 
 /** 根据已开启的效果反推当前预设，便于编辑器高亮 */

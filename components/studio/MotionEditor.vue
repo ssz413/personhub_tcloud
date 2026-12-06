@@ -12,14 +12,12 @@ const { t } = useI18n()
 
 type MotionEffectKey = Exclude<keyof MotionConfig, 'preset'>
 
-const motion = computed(() => props.profile.motion ?? DEFAULT_MOTION)
+const motion = computed(() => ({ ...DEFAULT_MOTION, ...(props.profile.motion ?? {}) }))
 const activePreset = computed(() => detectMotionPreset(motion.value))
 const effectKeys = MOTION_EFFECTS
 
 function ensureMotion(): MotionConfig {
-  if (!props.profile.motion) {
-    props.profile.motion = { ...DEFAULT_MOTION }
-  }
+  props.profile.motion = { ...DEFAULT_MOTION, ...(props.profile.motion ?? {}) }
   return props.profile.motion
 }
 

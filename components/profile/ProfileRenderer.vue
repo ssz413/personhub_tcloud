@@ -66,6 +66,107 @@ const progress = ref(0)
 const tocOpen = ref(false)
 const selected = ref<{ card: ShowcaseCard; kind: 'experience' | 'works' } | null>(null)
 
+const showIntro = ref(false)
+const showCursor = ref(false)
+const cursorHover = ref(false)
+const cursorEl = ref<HTMLElement | null>(null)
+const introKey = computed(() => `personhub:intro:${props.profile.username}`)
+let cursorRaf = 0
+let cursorX = 0
+let cursorY = 0
+let introTimer: ReturnType<typeof setTimeout> | undefined
+
+function finePointer(): boolean {
+  return import.meta.client && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+}
+
+function playIntro() {
+  if (!import.meta.client) return
+  if (!motion.value.introCurtain || prefersReducedMotion()) return
+  if (!props.preview) {
+    try {
+      if (sessionStorage.getItem(introKey.value)) return
+      sessionStorage.setItem(introKey.value, '1')
+    } catch {
+      /* sessionStorage 不可用时每次播放 */
+    }
+  }
+  showIntro.value = true
+  if (introTimer) clearTimeout(introTimer)
+  introTimer = setTimeout(() => {
+    showIntro.value = false
+  }, 1900)
+}
+
+function setupCursor() {
+  showCursor.value = motion.value.cursorFollow && finePointer() && !prefersReducedMotion()
+}
+
+function applyCursor() {
+  cursorRaf = 0
+  if (!cursorEl.value) return
+  cursorEl.value.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`
+}
+
+function resetTilt(el: HTMLElement) {
+  el.style.removeProperty('--tilt-x')
+  el.style.removeProperty('--tilt-y')
+  el.style.removeProperty('--glare-x')
+  el.style.removeProperty('--glare-y')
+}
+
+function resetMagnet(el: HTMLElement) {
+  el.style.removeProperty('--mag-x')
+  el.style.removeProperty('--mag-y')
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (!import.meta.client) return
+  const target = event.target as HTMLElement | null
+  if (!target) return
+
+  if (showCursor.value) {
+    cursorX = event.clientX
+    cursorY = event.clientY
+    if (!cursorRaf) cursorRaf = requestAnimationFrame(applyCursor)
+    cursorHover.value = Boolean(target.closest('a, button, [data-tilt]'))
+  }
+
+  if (!motion.value.hoverLift || prefersReducedMotion()) return
+
+  const tilt = target.closest<HTMLElement>('[data-tilt]')
+  if (tilt) {
+    const rect = tilt.getBoundingClientRect()
+    const px = (event.clientX - rect.left) / rect.width - 0.5
+    const py = (event.clientY - rect.top) / rect.height - 0.5
+    tilt.style.setProperty('--tilt-x', `${(-py * 7).toFixed(2)}deg`)
+    tilt.style.setProperty('--tilt-y', `${(px * 9).toFixed(2)}deg`)
+    tilt.style.setProperty('--glare-x', `${((px + 0.5) * 100).toFixed(0)}%`)
+    tilt.style.setProperty('--glare-y', `${((py + 0.5) * 100).toFixed(0)}%`)
+  }
+
+  const magnet = target.closest<HTMLElement>('[data-magnetic]')
+  if (magnet) {
+    const rect = magnet.getBoundingClientRect()
+    const mx = event.clientX - (rect.left + rect.width / 2)
+    const my = event.clientY - (rect.top + rect.height / 2)
+    magnet.style.setProperty('--mag-x', `${(mx * 0.18).toFixed(1)}px`)
+    magnet.style.setProperty('--mag-y', `${(my * 0.18).toFixed(1)}px`)
+  }
+}
+
+function onPointerOut(event: PointerEvent) {
+  const target = event.target as HTMLElement | null
+  const next = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null
+  const tilt = target?.closest<HTMLElement>('[data-tilt]')
+  if (tilt && (!next || !tilt.contains(next))) resetTilt(tilt)
+  const magnet = target?.closest<HTMLElement>('[data-magnetic]')
+  if (magnet && (!next || !magnet.contains(next))) resetMagnet(magnet)
+  if (showCursor.value) {
+    cursorHover.value = Boolean(next?.closest('a, button, [data-tilt]'))
+  }
+}
+
 function numberOf(key: BlockKey): number {
   return nonHeroBlocks.value.indexOf(key) + 1
 }
@@ -119,8 +220,12 @@ watch(selected, (value) => {
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('pointermove', onPointerMove, { passive: true })
+  window.addEventListener('pointerout', onPointerOut)
   onScroll()
   setupReveal()
+  setupCursor()
+  playIntro()
 })
 
 watch(
@@ -128,10 +233,26 @@ watch(
   () => setupReveal()
 )
 
+watch(
+  () => motion.value.cursorFollow,
+  () => setupCursor()
+)
+
+watch(
+  () => motion.value.introCurtain,
+  (enabled) => {
+    if (enabled) playIntro()
+  }
+)
+
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerout', onPointerOut)
   document.body.style.overflow = ''
+  if (cursorRaf) cancelAnimationFrame(cursorRaf)
+  if (introTimer) clearTimeout(introTimer)
   teardownReveal()
 })
 </script>
@@ -146,6 +267,24 @@ onBeforeUnmount(() => {
     }"
     :style="styleVars"
   >
+    <div v-if="showIntro" class="motion-intro" aria-hidden="true">
+      <div class="intro-inner">
+        <span class="intro-mark" :style="{ background: profile.avatarGradient }">
+          {{ initials(profile.name) }}
+        </span>
+        <span class="intro-name">{{ profile.name }}</span>
+        <span class="intro-line" />
+      </div>
+    </div>
+
+    <div
+      v-if="showCursor"
+      ref="cursorEl"
+      class="motion-cursor"
+      :class="{ 'is-hover': cursorHover }"
+      aria-hidden="true"
+    />
+
     <div class="scroll-progress" :style="{ width: `${progress}%` }" />
 
     <nav class="p-nav">
@@ -308,37 +447,224 @@ onBeforeUnmount(() => {
 /* ---------- motion pack ---------- */
 .profile-root.motion-reveal [data-reveal] {
   opacity: 0;
-  transform: translateY(30px);
+  transform: translateY(44px);
+  clip-path: inset(0 0 12% 0);
+  filter: blur(5px);
   transition:
-    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.85s ease;
+  will-change: opacity, transform, filter;
 }
 
 .profile-root.motion-reveal [data-reveal].is-visible {
   opacity: 1;
   transform: none;
+  clip-path: inset(0);
+  filter: blur(0);
 }
 
-.profile-root.motion-lift :deep(.card:hover),
-.profile-root.motion-lift :deep(.link:hover),
-.profile-root.motion-lift :deep(.contact-card:hover),
-.profile-root.motion-lift :deep(.tag:hover) {
-  transform: translateY(-8px) scale(1.008);
+.profile-root.motion-reveal [data-reveal] :deep(.p-num) {
+  opacity: 0;
+  transform: translateX(-16px);
+  transition:
+    opacity 0.6s ease 0.15s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+.profile-root.motion-reveal [data-reveal] :deep(.p-title) {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.7s ease 0.22s,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+}
+
+.profile-root.motion-reveal [data-reveal] :deep(.p-lead) {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s ease 0.32s,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.32s;
+}
+
+.profile-root.motion-reveal [data-reveal].is-visible :deep(.p-num),
+.profile-root.motion-reveal [data-reveal].is-visible :deep(.p-title),
+.profile-root.motion-reveal [data-reveal].is-visible :deep(.p-lead) {
+  opacity: 1;
+  transform: none;
+}
+
+.profile-root.motion-lift :deep([data-tilt]) {
+  position: relative;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.profile-root.motion-lift :deep([data-tilt])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.35),
+    transparent 55%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 0.25s ease;
+}
+
+.profile-root.motion-lift :deep([data-tilt]:hover) {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    translateY(-8px) scale(1.012);
+  box-shadow: var(--p-shadow);
+}
+
+.profile-root.motion-lift :deep([data-tilt]:hover::after) {
+  opacity: 1;
+}
+
+.profile-root.motion-lift :deep([data-magnetic]) {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 0.18s ease-out;
+}
+
+/* ---------- intro curtain ---------- */
+.motion-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: var(--p-bg);
+  color: var(--p-text);
+  animation: introCurtain 1.8s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: introContent 0.8s ease both;
+}
+
+.intro-mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.8);
+}
+
+.intro-name {
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.intro-line {
+  width: 38px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.45;
+  transform-origin: left;
+  animation: introLine 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes introCurtain {
+  0%,
+  55% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes introContent {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes introLine {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- cursor ---------- */
+.motion-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 120;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.motion-cursor.is-hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .profile-root.motion-reveal [data-reveal] {
     opacity: 1;
     transform: none;
+    clip-path: none;
+    filter: none;
     transition: none;
   }
 
-  .profile-root.motion-lift :deep(.card:hover),
-  .profile-root.motion-lift :deep(.link:hover),
-  .profile-root.motion-lift :deep(.contact-card:hover),
-  .profile-root.motion-lift :deep(.tag:hover) {
+  .profile-root.motion-lift :deep([data-tilt]:hover) {
     transform: none;
+  }
+
+  .profile-root.motion-lift :deep([data-magnetic]) {
+    transform: none;
+  }
+
+  .motion-intro {
+    display: none;
+  }
+
+  .motion-cursor {
+    display: none;
   }
 }
 

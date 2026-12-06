@@ -38,6 +38,7 @@ function host(url: string) {
         v-for="link in profile.links"
         :key="link.id"
         class="link"
+        data-tilt
         :href="link.url || '#'"
         :target="isExternal(link.url) ? '_blank' : undefined"
         :rel="isExternal(link.url) ? 'noopener noreferrer' : undefined"
