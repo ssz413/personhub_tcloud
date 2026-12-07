@@ -22,6 +22,15 @@ const year = new Date().getFullYear()
 
 const motion = computed(() => motionOf(props.profile))
 const storyEnabled = computed(() => motion.value.scrollStory)
+const flashCut = computed(() => motion.value.flashCut)
+const flipReveal = computed(() => motion.value.flipReveal)
+const marqueeOn = computed(() => motion.value.marquee)
+const revealActive = computed(
+  () => motion.value.scrollReveal || motion.value.flashCut || motion.value.flipReveal
+)
+const marqueeItems = computed(() =>
+  [props.profile.name, props.profile.subtitle || props.profile.tagline, 'PERSONHUB'].filter(Boolean)
+)
 const motionReady = ref(false)
 let revealObserver: IntersectionObserver | null = null
 
@@ -42,7 +51,7 @@ function teardownReveal() {
 function setupReveal() {
   if (!import.meta.client) return
   teardownReveal()
-  if (!motion.value.scrollReveal || prefersReducedMotion()) return
+  if (!revealActive.value || prefersReducedMotion()) return
   if (typeof IntersectionObserver === 'undefined') return
   motionReady.value = true
   nextTick(() => {
@@ -238,7 +247,7 @@ onMounted(() => {
 })
 
 watch(
-  () => [motion.value.scrollReveal, nonHeroBlocks.value.join(',')],
+  () => [revealActive.value, nonHeroBlocks.value.join(',')],
   () => setupReveal()
 )
 
@@ -271,7 +280,9 @@ onBeforeUnmount(() => {
     class="profile-root"
     :class="{
       'is-preview': preview,
-      'motion-reveal': motionReady && motion.scrollReveal,
+      'motion-reveal': motionReady && revealActive,
+      'motion-flash': flashCut,
+      'motion-flip': flipReveal,
       'motion-lift': motion.hoverLift
     }"
     :style="styleVars"
@@ -335,6 +346,17 @@ onBeforeUnmount(() => {
       <section v-if="visibleBlocks.includes('hero')" id="block-hero" :class="{ 'hero-story': storyEnabled }">
         <ProfileHero :profile="profile" :story="storyEnabled" @navigate="navigate" />
       </section>
+
+      <div v-if="marqueeOn && visibleBlocks.includes('hero')" class="motion-marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <div v-for="copy in 2" :key="copy" class="marquee-group">
+            <span v-for="(item, index) in marqueeItems" :key="`${copy}-${index}`" class="marquee-item">
+              {{ item }}
+              <i class="marquee-star">✦</i>
+            </span>
+          </div>
+        </div>
+      </div>
 
       <section
         v-for="key in nonHeroBlocks"
@@ -614,6 +636,282 @@ onBeforeUnmount(() => {
   transition: transform 0.18s ease-out;
 }
 
+/* ---------- flash cut（快闪切场） ---------- */
+.profile-root.motion-reveal.motion-flash [data-reveal] {
+  opacity: 0;
+  transform: translate3d(-54px, 16px, 0) rotateY(9deg) scale(0.94);
+  filter: blur(6px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.5s ease;
+  will-change: opacity, transform, filter;
+}
+
+.profile-root.motion-reveal.motion-flash .p-main > section:nth-of-type(even)[data-reveal] {
+  transform: translate3d(54px, -12px, 0) rotateY(-9deg) scale(0.94);
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  will-change: auto;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.p-num) {
+  transition:
+    opacity 0.34s ease 0.04s,
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal]:not(.is-visible) :deep(.p-num) {
+  opacity: 0;
+  transform: translateX(-26px);
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.p-title) {
+  transition:
+    opacity 0.46s ease 0.08s,
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
+    filter 0.46s ease 0.08s;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal]:not(.is-visible) :deep(.p-title) {
+  opacity: 0;
+  transform: translateY(30px) scale(1.05);
+  filter: blur(6px);
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.p-lead) {
+  transition:
+    opacity 0.44s ease 0.14s,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal]:not(.is-visible) :deep(.p-lead) {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.card:nth-child(odd)),
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.link:nth-child(odd)),
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.contact-card:nth-child(odd)),
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.cloud .tag:nth-child(odd)) {
+  --flash-x: -18px;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.card:nth-child(even)),
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.link:nth-child(even)),
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.contact-card:nth-child(even)),
+.profile-root.motion-reveal.motion-flash [data-reveal] :deep(.cloud .tag:nth-child(even)) {
+  --flash-x: 18px;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal]:not(.is-visible) :deep(.card),
+.profile-root.motion-reveal.motion-flash [data-reveal]:not(.is-visible) :deep(.link),
+.profile-root.motion-reveal.motion-flash [data-reveal]:not(.is-visible) :deep(.contact-card),
+.profile-root.motion-reveal.motion-flash [data-reveal]:not(.is-visible) :deep(.facts),
+.profile-root.motion-reveal.motion-flash [data-reveal]:not(.is-visible) :deep(.radar-card),
+.profile-root.motion-reveal.motion-flash [data-reveal]:not(.is-visible) :deep(.cloud .tag) {
+  opacity: 0;
+  transform: translate3d(var(--flash-x, 0px), 30px, 0) scale(0.9);
+  filter: blur(4px);
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.card),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.link),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.contact-card),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.facts),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.radar-card),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.cloud .tag) {
+  animation: flashItemIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.card:nth-child(2)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.link:nth-child(2)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.contact-card:nth-child(2)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.cloud .tag:nth-child(2)) {
+  animation-delay: 0.05s;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.card:nth-child(3)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.link:nth-child(3)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.contact-card:nth-child(3)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.cloud .tag:nth-child(3)) {
+  animation-delay: 0.1s;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.card:nth-child(4)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.link:nth-child(4)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.contact-card:nth-child(4)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.cloud .tag:nth-child(4)) {
+  animation-delay: 0.15s;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.card:nth-child(5)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.link:nth-child(5)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.contact-card:nth-child(5)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.cloud .tag:nth-child(5)) {
+  animation-delay: 0.2s;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.card:nth-child(6)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.link:nth-child(6)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.contact-card:nth-child(6)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.cloud .tag:nth-child(6)) {
+  animation-delay: 0.25s;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.card:nth-child(7)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.link:nth-child(7)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.contact-card:nth-child(7)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.cloud .tag:nth-child(7)) {
+  animation-delay: 0.3s;
+}
+
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.card:nth-child(8)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.link:nth-child(8)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.contact-card:nth-child(8)),
+.profile-root.motion-reveal.motion-flash [data-reveal].is-visible :deep(.cloud .tag:nth-child(8)) {
+  animation-delay: 0.35s;
+}
+
+@keyframes flashItemIn {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--flash-x, 0px), 30px, 0) scale(0.9);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ---------- flip reveal（翻转登场） ---------- */
+.profile-root.motion-reveal.motion-flip [data-reveal] :deep(.card:nth-child(odd)),
+.profile-root.motion-reveal.motion-flip [data-reveal] :deep(.link:nth-child(odd)),
+.profile-root.motion-reveal.motion-flip [data-reveal] :deep(.contact-card:nth-child(odd)),
+.profile-root.motion-reveal.motion-flip [data-reveal] :deep(.facts) {
+  --flip-angle: -22deg;
+  transform-origin: left center;
+}
+
+.profile-root.motion-reveal.motion-flip [data-reveal] :deep(.card:nth-child(even)),
+.profile-root.motion-reveal.motion-flip [data-reveal] :deep(.link:nth-child(even)),
+.profile-root.motion-reveal.motion-flip [data-reveal] :deep(.contact-card:nth-child(even)),
+.profile-root.motion-reveal.motion-flip [data-reveal] :deep(.radar-card) {
+  --flip-angle: 22deg;
+  transform-origin: right center;
+}
+
+.profile-root.motion-reveal.motion-flip [data-reveal]:not(.is-visible) :deep(.card),
+.profile-root.motion-reveal.motion-flip [data-reveal]:not(.is-visible) :deep(.link),
+.profile-root.motion-reveal.motion-flip [data-reveal]:not(.is-visible) :deep(.contact-card),
+.profile-root.motion-reveal.motion-flip [data-reveal]:not(.is-visible) :deep(.facts),
+.profile-root.motion-reveal.motion-flip [data-reveal]:not(.is-visible) :deep(.radar-card) {
+  opacity: 0;
+  transform: perspective(1000px) rotateY(var(--flip-angle, -22deg)) translateY(20px) scale(0.9);
+  filter: none;
+}
+
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.card),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.link),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.contact-card),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.facts),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.radar-card) {
+  animation: flipItemIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.card:nth-child(2)),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.link:nth-child(2)),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.contact-card:nth-child(2)) {
+  animation-delay: 0.07s;
+}
+
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.card:nth-child(3)),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.link:nth-child(3)),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.contact-card:nth-child(3)) {
+  animation-delay: 0.14s;
+}
+
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.card:nth-child(4)),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.link:nth-child(4)),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.contact-card:nth-child(4)) {
+  animation-delay: 0.21s;
+}
+
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.card:nth-child(n + 5)),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.link:nth-child(n + 5)),
+.profile-root.motion-reveal.motion-flip [data-reveal].is-visible :deep(.contact-card:nth-child(n + 5)) {
+  animation-delay: 0.26s;
+}
+
+@keyframes flipItemIn {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(var(--flip-angle, -22deg)) translateY(20px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- marquee（跑马灯） ---------- */
+.motion-marquee {
+  position: relative;
+  overflow: hidden;
+  background: var(--p-primary);
+  color: var(--p-bg);
+  border-top: 1px solid var(--p-border);
+  border-bottom: 1px solid var(--p-border);
+  user-select: none;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+  will-change: transform;
+}
+
+.motion-marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding: 13px 24px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.marquee-star {
+  font-style: normal;
+  font-size: 9px;
+  opacity: 0.55;
+}
+
+@keyframes marqueeScroll {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 /* ---------- intro curtain ---------- */
 .motion-intro {
   position: fixed;
@@ -726,6 +1024,37 @@ onBeforeUnmount(() => {
     clip-path: none;
     filter: none;
     transition: none;
+  }
+
+  .profile-root.motion-flash [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .profile-root.motion-flash [data-reveal] :deep(.p-num),
+  .profile-root.motion-flash [data-reveal] :deep(.p-title),
+  .profile-root.motion-flash [data-reveal] :deep(.p-lead),
+  .profile-root.motion-flash [data-reveal] :deep(.card),
+  .profile-root.motion-flash [data-reveal] :deep(.link),
+  .profile-root.motion-flash [data-reveal] :deep(.contact-card),
+  .profile-root.motion-flash [data-reveal] :deep(.facts),
+  .profile-root.motion-flash [data-reveal] :deep(.radar-card),
+  .profile-root.motion-flash [data-reveal] :deep(.cloud .tag),
+  .profile-root.motion-flip [data-reveal] :deep(.card),
+  .profile-root.motion-flip [data-reveal] :deep(.link),
+  .profile-root.motion-flip [data-reveal] :deep(.contact-card),
+  .profile-root.motion-flip [data-reveal] :deep(.facts),
+  .profile-root.motion-flip [data-reveal] :deep(.radar-card) {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .motion-marquee .marquee-track {
+    animation: none;
   }
 
   .profile-root.motion-lift :deep([data-tilt]:hover) {

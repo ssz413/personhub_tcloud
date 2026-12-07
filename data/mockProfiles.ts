@@ -563,14 +563,17 @@ export const mockProfiles: Record<string, Profile> = {
       description: '让页面动起来，也让人停下来。品牌官网、滚动叙事与交互动效设计。'
     },
     motion: {
-      preset: 'cinematic',
+      preset: 'flash',
       heroParallax: true,
       scrollReveal: true,
       hoverLift: true,
       textReveal: true,
       introCurtain: true,
       cursorFollow: true,
-      scrollStory: true
+      scrollStory: true,
+      flashCut: true,
+      flipReveal: true,
+      marquee: true
     },
     blockOrder: [...ALL_BLOCKS],
     hiddenBlocks: [],

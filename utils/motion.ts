@@ -8,7 +8,10 @@ export const DEFAULT_MOTION: MotionConfig = {
   textReveal: false,
   introCurtain: false,
   cursorFollow: false,
-  scrollStory: false
+  scrollStory: false,
+  flashCut: false,
+  flipReveal: false,
+  marquee: false
 }
 
 type MotionEffectKey = Exclude<keyof MotionConfig, 'preset'>
@@ -28,7 +31,10 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       textReveal: false,
       introCurtain: false,
       cursorFollow: false,
-      scrollStory: false
+      scrollStory: false,
+      flashCut: false,
+      flipReveal: false,
+      marquee: false
     }
   },
   {
@@ -40,7 +46,10 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       textReveal: false,
       introCurtain: false,
       cursorFollow: false,
-      scrollStory: false
+      scrollStory: false,
+      flashCut: false,
+      flipReveal: false,
+      marquee: false
     }
   },
   {
@@ -52,17 +61,38 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       textReveal: true,
       introCurtain: true,
       cursorFollow: true,
-      scrollStory: true
+      scrollStory: true,
+      flashCut: false,
+      flipReveal: false,
+      marquee: false
+    }
+  },
+  {
+    key: 'flash',
+    effects: {
+      heroParallax: true,
+      scrollReveal: true,
+      hoverLift: true,
+      textReveal: true,
+      introCurtain: true,
+      cursorFollow: true,
+      scrollStory: true,
+      flashCut: true,
+      flipReveal: true,
+      marquee: true
     }
   }
 ]
 
 export const MOTION_EFFECTS: MotionEffectKey[] = [
   'scrollReveal',
+  'flashCut',
+  'flipReveal',
   'heroParallax',
   'scrollStory',
   'textReveal',
   'hoverLift',
+  'marquee',
   'introCurtain',
   'cursorFollow'
 ]

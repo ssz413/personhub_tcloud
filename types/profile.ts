@@ -13,7 +13,7 @@ export type Density = 'compact' | 'comfortable' | 'spacious'
 
 export type TemplateKey = 'editorial' | 'midnight' | 'ocean' | 'forest' | 'blush'
 
-export type MotionPreset = 'none' | 'subtle' | 'cinematic' | 'custom'
+export type MotionPreset = 'none' | 'subtle' | 'cinematic' | 'flash' | 'custom'
 
 export interface MotionConfig {
   preset: MotionPreset
@@ -24,6 +24,9 @@ export interface MotionConfig {
   introCurtain: boolean
   cursorFollow: boolean
   scrollStory: boolean
+  flashCut: boolean
+  flipReveal: boolean
+  marquee: boolean
 }
 
 export type PlatformKey =

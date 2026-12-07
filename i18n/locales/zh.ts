@@ -495,14 +495,18 @@ const zh = {
       presets: {
         none: { label: '关闭', desc: '保持静态，加载最快' },
         subtle: { label: '轻盈', desc: '滚动渐显与卡片悬浮' },
-        cinematic: { label: '电影感', desc: '开场幕布、视差、文字与光标全开' }
+        cinematic: { label: '电影感', desc: '开场幕布、视差、文字与光标全开' },
+        flash: { label: '快闪', desc: '电影感之上叠加快速切场、翻转卡片与跑马灯' }
       },
       effects: {
         scrollReveal: { label: '滚动渐显', hint: '区块进入视口时淡入上移' },
+        flashCut: { label: '快闪切场', hint: '区块左右交替冲入，标题与卡片快速错峰登场' },
+        flipReveal: { label: '翻转登场', hint: '卡片从侧面 3D 翻开并放大，逐张错峰' },
         heroParallax: { label: '首屏视差', hint: '滚动时背景缓慢移动，叠加流光光斑' },
         scrollStory: { label: '滚动叙事', hint: '首屏固定、作品区横向滚动、章节编号跟随' },
         textReveal: { label: '文字逐字显现', hint: '首屏姓名逐字浮现，宣言逐词上浮' },
         hoverLift: { label: '悬浮抬升', hint: '卡片悬停时 3D 倾斜并出现高光' },
+        marquee: { label: '跑马灯', hint: '首屏下方滚动播放名字与宣言的字幕带' },
         introCurtain: { label: '开场幕布', hint: '首次访问时播放一段揭幕动画' },
         cursorFollow: { label: '光标跟随', hint: '桌面端自定义光标，悬停时放大' }
       }

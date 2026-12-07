@@ -522,14 +522,18 @@ const en: Messages = {
       presets: {
         none: { label: 'Off', desc: 'Stay static and load fastest' },
         subtle: { label: 'Subtle', desc: 'Scroll reveal and card lift' },
-        cinematic: { label: 'Cinematic', desc: 'Intro curtain, parallax, text and cursor all on' }
+        cinematic: { label: 'Cinematic', desc: 'Intro curtain, parallax, text and cursor all on' },
+        flash: { label: 'Flash', desc: 'Cinematic plus quick cuts, flipping cards and a marquee' }
       },
       effects: {
         scrollReveal: { label: 'Scroll reveal', hint: 'Sections fade and rise as they enter the viewport' },
+        flashCut: { label: 'Flash cuts', hint: 'Sections charge in from alternating sides while headings and cards stagger in fast' },
+        flipReveal: { label: 'Flip reveal', hint: 'Cards open from the side in 3D and scale up, one after another' },
         heroParallax: { label: 'Hero parallax', hint: 'The background drifts while scrolling, with ambient glow' },
         scrollStory: { label: 'Scroll story', hint: 'Pinned hero, horizontal work gallery and chapter counter' },
         textReveal: { label: 'Text reveal', hint: 'The hero name appears character by character, then the tagline' },
         hoverLift: { label: 'Hover lift', hint: 'Cards tilt in 3D with a moving highlight on hover' },
+        marquee: { label: 'Marquee', hint: 'A scrolling ticker of your name and tagline under the hero' },
         introCurtain: { label: 'Intro curtain', hint: 'A short curtain reveal on the first visit' },
         cursorFollow: { label: 'Cursor follow', hint: 'A custom cursor on desktop that expands over links' }
       }

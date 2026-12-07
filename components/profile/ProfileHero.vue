@@ -11,6 +11,7 @@ const animated = computed(() => hasMotion(props.profile))
 const parallaxEnabled = computed(() => motion.value.heroParallax)
 const storyEnabled = computed(() => Boolean(props.story))
 const textRevealEnabled = computed(() => motion.value.textReveal)
+const flashEnabled = computed(() => motion.value.flashCut)
 const nameChars = computed(() => [...props.profile.name])
 const taglineChunks = computed(
   () => props.profile.tagline.match(/[\u4e00-\u9fa5]|[^\s\u4e00-\u9fa5]+|\s+/g) ?? []
@@ -91,6 +92,7 @@ onBeforeUnmount(() => {
       'is-animated': animated,
       'is-parallax': parallaxEnabled,
       'is-story': storyEnabled,
+      'is-flash': flashEnabled,
       'has-text-reveal': textRevealEnabled
     }"
     :style="{ '--hero-parallax': `${parallax}px`, '--story-progress': storyProgress }"
@@ -98,6 +100,7 @@ onBeforeUnmount(() => {
     <div class="hero-bg" :style="bg" />
     <div class="hero-scrim" :style="{ background: scrim }" />
     <div class="hero-texture" />
+    <div v-if="flashEnabled" class="hero-flash-sweep" aria-hidden="true" />
     <div v-if="parallaxEnabled" class="hero-aurora" aria-hidden="true">
       <span class="aurora a" />
       <span class="aurora b" />
@@ -205,6 +208,10 @@ onBeforeUnmount(() => {
 .hero.is-story.is-parallax .hero-bg {
   transform: translate3d(0, var(--hero-parallax, 0px), 0) scale(calc(1.1 + var(--story-progress, 0) * 0.12));
   will-change: transform;
+}
+
+.hero.is-flash:not(.is-parallax) .hero-bg {
+  animation: flashZoom 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero.is-story .hero-inner {
@@ -368,6 +375,27 @@ onBeforeUnmount(() => {
     animation: none;
   }
 
+  .hero.is-flash:not(.is-parallax) .hero-bg {
+    animation: none !important;
+    transform: scale(1.02);
+    filter: none;
+  }
+
+  .hero.is-flash .hero-kicker,
+  .hero.is-flash .hero-name,
+  .hero.is-flash .hero-tagline,
+  .hero.is-flash .hero-actions,
+  .hero.is-flash .hero-avatar {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .hero-flash-sweep {
+    display: none;
+  }
+
   .hero.is-story .hero-inner {
     transform: none;
     opacity: 1;
@@ -392,6 +420,21 @@ onBeforeUnmount(() => {
   background-size: 5px 5px;
   mix-blend-mode: overlay;
   pointer-events: none;
+}
+
+.hero-flash-sweep {
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.26) 50%,
+    transparent 58%
+  );
+  transform: translate3d(-120%, 0, 0);
+  animation: flashSweep 1.15s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero-inner {
@@ -490,6 +533,96 @@ onBeforeUnmount(() => {
 
 .hero.is-animated .hero-actions {
   animation: riseIn 0.8s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- flash（快闪首屏） ---------- */
+.hero.is-flash .hero-kicker {
+  animation: flashRiseLeft 0.55s 0.06s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero.is-flash .hero-name {
+  animation: flashRiseName 0.65s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero.is-flash .hero-tagline {
+  animation: flashRiseRight 0.6s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero.is-flash .hero-actions {
+  animation: flashRiseName 0.6s 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero.is-flash .hero-avatar {
+  animation: flashPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes flashZoom {
+  from {
+    transform: scale(1.22);
+    filter: blur(10px) brightness(1.12);
+  }
+  to {
+    transform: scale(1.02);
+    filter: none;
+  }
+}
+
+@keyframes flashSweep {
+  to {
+    transform: translate3d(120%, 0, 0);
+  }
+}
+
+@keyframes flashPop {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-8deg);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes flashRiseLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-26px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes flashRiseRight {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes flashRiseName {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(1.08);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 
 .hero-btn {
