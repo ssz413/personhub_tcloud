@@ -269,11 +269,14 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="profile-root"
-    :class="{
-      'is-preview': preview,
-      'motion-reveal': motionReady && motion.scrollReveal,
-      'motion-lift': motion.hoverLift
-    }"
+    :class="[
+      `motion-scheme-${motion.preset}`,
+      {
+        'is-preview': preview,
+        'motion-reveal': motionReady && motion.scrollReveal,
+        'motion-lift': motion.hoverLift
+      }
+    ]"
     :style="styleVars"
   >
     <div v-if="showIntro" class="motion-intro" aria-hidden="true">
@@ -614,6 +617,244 @@ onBeforeUnmount(() => {
   transition: transform 0.18s ease-out;
 }
 
+/* ---------- 方案：杂志叙事 ---------- */
+.profile-root.motion-scheme-editorial.motion-reveal [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(26px);
+  filter: none;
+  clip-path: none;
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-root.motion-scheme-editorial.motion-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  clip-path: none;
+}
+
+/* 擦除式显现放在内层，避免整块裁剪让 IntersectionObserver 判定不可见 */
+.profile-root.motion-scheme-editorial.motion-reveal [data-reveal] :deep(.p-section-inner) {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-root.motion-scheme-editorial.motion-reveal [data-reveal].is-visible :deep(.p-section-inner) {
+  clip-path: inset(0 0 0 0);
+}
+
+.profile-root.motion-scheme-editorial [data-reveal] :deep(.p-num) {
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.profile-root.motion-scheme-editorial [data-reveal] :deep(.p-title) {
+  position: relative;
+  display: inline-block;
+  font-family: 'Songti SC', 'Noto Serif SC', Georgia, var(--p-font);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.profile-root.motion-scheme-editorial [data-reveal] :deep(.p-title)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.14em;
+  width: 100%;
+  height: 1px;
+  background: var(--p-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-root.motion-scheme-editorial [data-reveal].is-visible :deep(.p-title)::after {
+  transform: scaleX(1);
+}
+
+.profile-root.motion-scheme-editorial.motion-lift :deep([data-tilt]:hover) {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 50px -34px rgba(0, 0, 0, 0.5);
+}
+
+.profile-root.motion-scheme-editorial.motion-lift :deep([data-tilt]:hover::after) {
+  opacity: 0;
+}
+
+/* ---------- 方案：霓虹故障 ---------- */
+.profile-root.motion-scheme-neon::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.07) 0 1px,
+    transparent 1px 3px
+  );
+  animation: neonScan 9s linear infinite;
+}
+
+@keyframes neonScan {
+  to {
+    background-position: 0 24px;
+  }
+}
+
+.profile-root.motion-scheme-neon.motion-reveal [data-reveal]:not(.is-visible) {
+  filter: blur(8px) saturate(1.5);
+  transform: translateY(34px) scale(0.97);
+  opacity: 0;
+}
+
+.profile-root.motion-scheme-neon.motion-reveal [data-reveal].is-visible {
+  filter: none;
+  transform: none;
+  opacity: 1;
+}
+
+.profile-root.motion-scheme-neon.motion-lift :deep([data-tilt]:hover) {
+  border-color: rgba(94, 234, 212, 0.7);
+  box-shadow:
+    0 0 0 1px rgba(94, 234, 212, 0.35),
+    0 0 38px -8px rgba(94, 234, 212, 0.55),
+    0 0 64px -20px rgba(122, 162, 247, 0.55);
+}
+
+/* ---------- 方案：柔光呼吸 ---------- */
+.profile-root.motion-scheme-aurora::before {
+  content: '';
+  position: fixed;
+  inset: -14%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.7;
+  filter: blur(42px);
+  background:
+    radial-gradient(
+      42% 42% at 18% 22%,
+      color-mix(in srgb, var(--p-primary) 30%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      40% 40% at 82% 30%,
+      color-mix(in srgb, var(--p-accent) 28%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      48% 48% at 52% 86%,
+      color-mix(in srgb, var(--p-primary) 22%, transparent),
+      transparent 74%
+    );
+  animation: schemeAurora 24s ease-in-out infinite alternate;
+}
+
+.motion-scheme-aurora .p-main,
+.motion-scheme-aurora .p-footer {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes schemeAurora {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-1%, 3%, 0) scale(1.02);
+  }
+}
+
+.profile-root.motion-scheme-aurora.motion-reveal [data-reveal]:not(.is-visible) {
+  filter: blur(10px);
+  transform: translateY(26px) scale(0.975);
+  opacity: 0;
+  transition-duration: 1.05s;
+}
+
+.profile-root.motion-scheme-aurora.motion-reveal [data-reveal].is-visible {
+  filter: none;
+  transform: none;
+  opacity: 1;
+}
+
+.profile-root.motion-scheme-aurora.motion-lift :deep([data-tilt]:hover) {
+  box-shadow: 0 26px 64px -34px color-mix(in srgb, var(--p-primary) 55%, transparent);
+}
+
+/* ---------- 方案：动态排版 ---------- */
+.profile-root.motion-scheme-kinetic .scroll-progress {
+  height: 3px;
+  background: linear-gradient(90deg, var(--p-primary), var(--p-accent), var(--p-primary));
+  background-size: 200% 100%;
+  animation: kineticFlow 3.2s linear infinite;
+}
+
+@keyframes kineticFlow {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.profile-root.motion-scheme-kinetic.motion-reveal [data-reveal].is-visible :deep(.p-title) {
+  animation: kineticPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes kineticPop {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) skewY(2.5deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.profile-root.motion-scheme-kinetic.motion-lift :deep([data-tilt]:hover) {
+  transform: translateY(-9px) rotate(-0.7deg) scale(1.018);
+}
+
+/* ---------- 方案专属开场 ---------- */
+.profile-root.motion-scheme-aurora .motion-intro {
+  animation: introIris 2s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@keyframes introIris {
+  0%,
+  46% {
+    clip-path: circle(140% at 50% 50%);
+  }
+  100% {
+    clip-path: circle(0% at 50% 50%);
+  }
+}
+
+.profile-root.motion-scheme-kinetic .motion-intro {
+  animation: introSlide 1.75s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@keyframes introSlide {
+  0%,
+  55% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+
 /* ---------- intro curtain ---------- */
 .motion-intro {
   position: fixed;
@@ -742,6 +983,28 @@ onBeforeUnmount(() => {
 
   .motion-cursor {
     display: none;
+  }
+
+  .profile-root.motion-scheme-neon::before,
+  .profile-root.motion-scheme-aurora::before {
+    display: none;
+  }
+
+  .profile-root.motion-scheme-editorial [data-reveal],
+  .profile-root.motion-scheme-neon [data-reveal],
+  .profile-root.motion-scheme-aurora [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    clip-path: none;
+  }
+
+  .profile-root.motion-scheme-kinetic .scroll-progress {
+    animation: none;
+  }
+
+  .profile-root.motion-scheme-kinetic [data-reveal].is-visible :deep(.p-title) {
+    animation: none;
   }
 }
 

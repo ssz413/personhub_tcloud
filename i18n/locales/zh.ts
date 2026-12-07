@@ -228,6 +228,12 @@ const zh = {
     chapter: {
       intro: '序章'
     },
+    motionPreview: {
+      title: '动效预览',
+      hint: '切换 Pro 动效方案',
+      collapse: '收起',
+      expand: '展开动效方案'
+    },
     hero: {
       works: '看看我的作品',
       contact: '联系我',
@@ -489,13 +495,19 @@ const zh = {
       pro: 'PRO',
       tip: '让主页更有节奏感。所有动效都会尊重系统的「减少动态效果」设置。',
       proNote: 'Pro 功能 · 内测期间可免费体验，计费上线后将作为订阅权益。',
-      presetsLabel: '预设组合',
+      presetsLabel: '基础预设',
+      schemesLabel: 'Pro 动效方案',
+      schemesTip: '五种风格各异的叙事动效，点击即可切换，效果会实时预览。',
       effectsLabel: '细节开关',
       custom: '自定义',
       presets: {
         none: { label: '关闭', desc: '保持静态，加载最快' },
         subtle: { label: '轻盈', desc: '滚动渐显与卡片悬浮' },
-        cinematic: { label: '电影感', desc: '开场幕布、视差、文字与光标全开' }
+        cinematic: { label: '电影感', desc: '开场幕布、视差、文字与光标全开' },
+        editorial: { label: '杂志叙事', desc: '左对齐大标题、擦除显现与线条生长' },
+        neon: { label: '霓虹故障', desc: '色差文字、扫描线与光标辉光' },
+        aurora: { label: '柔光呼吸', desc: '流体光晕缓慢漂移，画面轻柔起伏' },
+        kinetic: { label: '动态排版', desc: '跑马灯宣言、弹性标题与横向作品' }
       },
       effects: {
         scrollReveal: { label: '滚动渐显', hint: '区块进入视口时淡入上移' },

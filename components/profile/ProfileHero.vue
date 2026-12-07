@@ -8,6 +8,7 @@ const { t } = useI18n()
 
 const motion = computed(() => motionOf(props.profile))
 const animated = computed(() => hasMotion(props.profile))
+const scheme = computed(() => motion.value.preset)
 const parallaxEnabled = computed(() => motion.value.heroParallax)
 const storyEnabled = computed(() => Boolean(props.story))
 const textRevealEnabled = computed(() => motion.value.textReveal)
@@ -87,12 +88,15 @@ onBeforeUnmount(() => {
   <div
     ref="heroEl"
     class="hero"
-    :class="{
-      'is-animated': animated,
-      'is-parallax': parallaxEnabled,
-      'is-story': storyEnabled,
-      'has-text-reveal': textRevealEnabled
-    }"
+    :class="[
+      `scheme-${scheme}`,
+      {
+        'is-animated': animated,
+        'is-parallax': parallaxEnabled,
+        'is-story': storyEnabled,
+        'has-text-reveal': textRevealEnabled
+      }
+    ]"
     :style="{ '--hero-parallax': `${parallax}px`, '--story-progress': storyProgress }"
   >
     <div class="hero-bg" :style="bg" />
@@ -147,6 +151,15 @@ onBeforeUnmount(() => {
         <button type="button" class="hero-btn is-ghost" data-magnetic @click="emit('navigate', 'contact')">
           {{ t('profile.hero.contact') }}
         </button>
+      </div>
+    </div>
+
+    <div v-if="scheme === 'kinetic'" class="kinetic-ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span v-for="n in 3" :key="n" class="ticker-item">
+          {{ profile.tagline }}
+          <i />
+        </span>
       </div>
     </div>
 
@@ -343,6 +356,164 @@ onBeforeUnmount(() => {
   }
 }
 
+/* ---------- 动效方案：首屏差异 ---------- */
+.hero.scheme-editorial .hero-inner {
+  align-items: flex-start;
+  text-align: left;
+  max-width: 900px;
+}
+
+.hero.scheme-editorial .hero-kicker {
+  padding: 0 0 8px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.hero.scheme-editorial .hero-name {
+  font-family: 'Songti SC', 'Noto Serif SC', Georgia, var(--p-font);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-shadow: none;
+}
+
+.hero.scheme-editorial .hero-actions {
+  justify-content: flex-start;
+}
+
+.hero.scheme-editorial .hero-avatar {
+  border-radius: 6px;
+}
+
+.hero.scheme-editorial .hero-scroll {
+  left: auto;
+  right: clamp(20px, 5vw, 54px);
+  transform: none;
+  align-items: flex-end;
+}
+
+.hero.scheme-neon .hero-name {
+  text-shadow:
+    2px 0 rgba(255, 56, 138, 0.55),
+    -2px 0 rgba(64, 208, 255, 0.55),
+    0 0 34px rgba(94, 234, 212, 0.42);
+}
+
+.hero.scheme-neon .hero-inner {
+  animation: neonFlicker 7s steps(1) infinite;
+}
+
+.hero.scheme-neon .hero-tagline {
+  text-shadow: 0 0 18px rgba(122, 162, 247, 0.5);
+}
+
+.hero.scheme-neon .hero-avatar {
+  border-color: rgba(94, 234, 212, 0.75);
+  box-shadow:
+    0 0 30px rgba(94, 234, 212, 0.4),
+    0 0 70px -20px rgba(122, 162, 247, 0.6);
+}
+
+@keyframes neonFlicker {
+  0%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  96.5% {
+    opacity: 0.68;
+  }
+  97% {
+    opacity: 1;
+  }
+  97.5% {
+    opacity: 0.86;
+  }
+  98% {
+    opacity: 1;
+  }
+}
+
+.hero.scheme-aurora .hero-aurora {
+  opacity: 0.9;
+}
+
+.hero.scheme-aurora .hero-inner {
+  animation: auroraBreath 9s ease-in-out infinite;
+}
+
+.hero.scheme-aurora .hero-avatar {
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 24px 70px -20px rgba(94, 234, 212, 0.35);
+}
+
+@keyframes auroraBreath {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.008);
+  }
+}
+
+.hero.scheme-kinetic .hero-name {
+  letter-spacing: -0.05em;
+}
+
+.hero.scheme-kinetic .hero-actions {
+  margin-top: 28px;
+}
+
+.kinetic-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 92px;
+  z-index: 2;
+  overflow: hidden;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerMove 20s linear infinite;
+}
+
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding-right: 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.ticker-item i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--p-accent);
+}
+
+@keyframes tickerMove {
+  to {
+    transform: translateX(-33.333%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-aurora {
     display: none;
@@ -375,6 +546,15 @@ onBeforeUnmount(() => {
 
   .hero.is-story .hero-bg {
     transform: scale(1.02);
+    animation: none;
+  }
+
+  .hero.scheme-neon .hero-inner,
+  .hero.scheme-aurora .hero-inner {
+    animation: none;
+  }
+
+  .ticker-track {
     animation: none;
   }
 }
@@ -602,6 +782,9 @@ onBeforeUnmount(() => {
   }
   .hero-btn {
     width: 100%;
+  }
+  .kinetic-ticker {
+    display: none;
   }
 }
 </style>

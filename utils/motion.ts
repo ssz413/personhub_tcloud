@@ -54,8 +54,69 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
       cursorFollow: true,
       scrollStory: true
     }
+  },
+  {
+    key: 'editorial',
+    effects: {
+      heroParallax: false,
+      scrollReveal: true,
+      hoverLift: true,
+      textReveal: true,
+      introCurtain: false,
+      cursorFollow: false,
+      scrollStory: false
+    }
+  },
+  {
+    key: 'neon',
+    effects: {
+      heroParallax: true,
+      scrollReveal: true,
+      hoverLift: true,
+      textReveal: true,
+      introCurtain: false,
+      cursorFollow: true,
+      scrollStory: false
+    }
+  },
+  {
+    key: 'aurora',
+    effects: {
+      heroParallax: true,
+      scrollReveal: true,
+      hoverLift: true,
+      textReveal: false,
+      introCurtain: true,
+      cursorFollow: false,
+      scrollStory: false
+    }
+  },
+  {
+    key: 'kinetic',
+    effects: {
+      heroParallax: false,
+      scrollReveal: true,
+      hoverLift: true,
+      textReveal: true,
+      introCurtain: true,
+      cursorFollow: false,
+      scrollStory: true
+    }
   }
 ]
+
+/** Pro 动效方案（不含关闭与轻盈） */
+export const PRO_MOTION_KEYS: MotionPreset[] = [
+  'cinematic',
+  'editorial',
+  'neon',
+  'aurora',
+  'kinetic'
+]
+
+export const PRO_MOTION_PRESETS: MotionPresetMeta[] = MOTION_PRESETS.filter((preset) =>
+  PRO_MOTION_KEYS.includes(preset.key)
+)
 
 export const MOTION_EFFECTS: MotionEffectKey[] = [
   'scrollReveal',

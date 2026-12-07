@@ -255,6 +255,12 @@ const en: Messages = {
     chapter: {
       intro: 'Intro'
     },
+    motionPreview: {
+      title: 'Motion preview',
+      hint: 'Switch between Pro motion schemes',
+      collapse: 'Collapse',
+      expand: 'Expand motion schemes'
+    },
     hero: {
       works: 'See my work',
       contact: 'Contact me',
@@ -516,13 +522,19 @@ const en: Messages = {
       pro: 'PRO',
       tip: 'Give your page more rhythm. Every effect respects the system “reduce motion” setting.',
       proNote: 'Pro feature · free to try during the beta. It will become a subscription benefit when billing launches.',
-      presetsLabel: 'Preset combinations',
+      presetsLabel: 'Base presets',
+      schemesLabel: 'Pro motion schemes',
+      schemesTip: 'Five distinctive storytelling schemes. Click one to preview the effect instantly.',
       effectsLabel: 'Fine-tune effects',
       custom: 'Custom',
       presets: {
         none: { label: 'Off', desc: 'Stay static and load fastest' },
         subtle: { label: 'Subtle', desc: 'Scroll reveal and card lift' },
-        cinematic: { label: 'Cinematic', desc: 'Intro curtain, parallax, text and cursor all on' }
+        cinematic: { label: 'Cinematic', desc: 'Intro curtain, parallax, text and cursor all on' },
+        editorial: { label: 'Editorial', desc: 'Left-aligned headlines, wipe reveals and drawn lines' },
+        neon: { label: 'Neon glitch', desc: 'Chromatic text, scanlines and a glowing cursor' },
+        aurora: { label: 'Aurora', desc: 'Fluid glows drifting slowly with a soft breathing feel' },
+        kinetic: { label: 'Kinetic type', desc: 'Marquee manifesto, springy headlines and horizontal work' }
       },
       effects: {
         scrollReveal: { label: 'Scroll reveal', hint: 'Sections fade and rise as they enter the viewport' },

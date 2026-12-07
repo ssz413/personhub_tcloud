@@ -4,7 +4,8 @@ import {
   DEFAULT_MOTION,
   detectMotionPreset,
   MOTION_EFFECTS,
-  MOTION_PRESETS
+  MOTION_PRESETS,
+  PRO_MOTION_PRESETS
 } from '~/utils/motion'
 
 const props = defineProps<{ profile: Profile }>()
@@ -14,6 +15,9 @@ type MotionEffectKey = Exclude<keyof MotionConfig, 'preset'>
 
 const motion = computed(() => ({ ...DEFAULT_MOTION, ...(props.profile.motion ?? {}) }))
 const activePreset = computed(() => detectMotionPreset(motion.value))
+const proKeys = new Set(PRO_MOTION_PRESETS.map((preset) => preset.key))
+const basePresets = computed(() => MOTION_PRESETS.filter((preset) => !proKeys.has(preset.key)))
+const proPresets = computed(() => MOTION_PRESETS.filter((preset) => proKeys.has(preset.key)))
 const effectKeys = MOTION_EFFECTS
 
 function ensureMotion(): MotionConfig {
@@ -54,7 +58,7 @@ function toggleEffect(key: MotionEffectKey) {
       </label>
       <div class="motion-presets">
         <button
-          v-for="preset in MOTION_PRESETS"
+          v-for="preset in basePresets"
           :key="preset.key"
           type="button"
           class="motion-preset"
@@ -62,6 +66,30 @@ function toggleEffect(key: MotionEffectKey) {
           @click="applyPreset(preset.key)"
         >
           <strong>{{ t(`editors.motion.presets.${preset.key}.label`) }}</strong>
+          <small>{{ t(`editors.motion.presets.${preset.key}.desc`) }}</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="motion-schemes-label">
+        {{ t('editors.motion.schemesLabel') }}
+        <span class="motion-pro">{{ t('editors.motion.pro') }}</span>
+      </label>
+      <p class="motion-schemes-tip">{{ t('editors.motion.schemesTip') }}</p>
+      <div class="motion-schemes">
+        <button
+          v-for="preset in proPresets"
+          :key="preset.key"
+          type="button"
+          class="motion-scheme-card"
+          :class="{ 'is-active': activePreset === preset.key }"
+          @click="applyPreset(preset.key)"
+        >
+          <span class="scheme-head">
+            <strong>{{ t(`editors.motion.presets.${preset.key}.label`) }}</strong>
+            <span class="scheme-dot" />
+          </span>
           <small>{{ t(`editors.motion.presets.${preset.key}.desc`) }}</small>
         </button>
       </div>
@@ -147,6 +175,95 @@ function toggleEffect(key: MotionEffectKey) {
 .motion-preset small {
   font-size: 10px;
   line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+.motion-schemes-label {
+  align-items: center;
+  gap: 7px;
+}
+
+.motion-schemes-tip {
+  margin: -2px 0 10px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.motion-schemes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.motion-scheme-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, #fff, #faf7f0);
+  text-align: left;
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.motion-scheme-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.motion-scheme-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.motion-scheme-card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(228, 87, 46, 0.1);
+}
+
+.motion-scheme-card.is-active::before {
+  opacity: 1;
+}
+
+.scheme-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.scheme-head strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.scheme-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.25;
+  transition: opacity 0.16s ease, box-shadow 0.16s ease;
+}
+
+.motion-scheme-card.is-active .scheme-dot {
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.14);
+}
+
+.motion-scheme-card small {
+  font-size: 10px;
+  line-height: 1.45;
   color: var(--ink-faint);
 }
 

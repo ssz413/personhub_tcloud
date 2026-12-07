@@ -13,7 +13,15 @@ export type Density = 'compact' | 'comfortable' | 'spacious'
 
 export type TemplateKey = 'editorial' | 'midnight' | 'ocean' | 'forest' | 'blush'
 
-export type MotionPreset = 'none' | 'subtle' | 'cinematic' | 'custom'
+export type MotionPreset =
+  | 'none'
+  | 'subtle'
+  | 'cinematic'
+  | 'editorial'
+  | 'neon'
+  | 'aurora'
+  | 'kinetic'
+  | 'custom'
 
 export interface MotionConfig {
   preset: MotionPreset

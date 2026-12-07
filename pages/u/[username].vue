@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import type { Profile } from '~/types/profile'
+import type { MotionPreset, Profile } from '~/types/profile'
 import { mockProfiles } from '~/data/mockProfiles'
 import { deepClone } from '~/utils/content'
+import { DEFAULT_MOTION, MOTION_PRESETS, PRO_MOTION_PRESETS } from '~/utils/motion'
+import MotionSchemeSwitcher from '~/components/profile/MotionSchemeSwitcher.vue'
 
 const route = useRoute()
 const { fetchProfile } = useProfiles()
 const { t } = useI18n()
+
+type PresetKey = Exclude<MotionPreset, 'custom'>
 
 const username = computed(() => String(route.params.username || 'linzhi'))
 const isPreview = computed(() => route.query.preview === '1')
@@ -27,6 +31,20 @@ watch(data, (value) => {
   if (value) profile.value = value
 })
 
+const showSwitcher = computed(
+  () => !isPreview.value && username.value === 'luyao' && Boolean(profile.value.motion)
+)
+const activeScheme = computed<MotionPreset>(() => profile.value.motion?.preset ?? 'none')
+
+function applyScheme(key: PresetKey) {
+  const preset = MOTION_PRESETS.find((item) => item.key === key)
+  if (!preset) return
+  profile.value = {
+    ...profile.value,
+    motion: { ...(profile.value.motion ?? DEFAULT_MOTION), preset: key, ...preset.effects }
+  }
+}
+
 function onMessage(event: MessageEvent) {
   const payload = event.data
   if (payload && payload.type === 'personhub:profile' && payload.profile) {
@@ -37,6 +55,10 @@ function onMessage(event: MessageEvent) {
 onMounted(() => {
   if (isPreview.value && window.parent) {
     window.parent.postMessage({ type: 'personhub:ready' }, '*')
+  }
+  const schemeQuery = String(route.query.scheme || '')
+  if (schemeQuery && PRO_MOTION_PRESETS.some((preset) => preset.key === schemeQuery)) {
+    applyScheme(schemeQuery as PresetKey)
   }
   window.addEventListener('message', onMessage)
 })
@@ -64,4 +86,9 @@ useHead(() => ({
 
 <template>
   <ProfileRenderer :profile="profile" :preview="isPreview" />
+  <MotionSchemeSwitcher
+    v-if="showSwitcher"
+    :active="activeScheme"
+    @select="applyScheme"
+  />
 </template>

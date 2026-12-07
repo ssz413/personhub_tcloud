@@ -60,7 +60,16 @@ function text(value: unknown, max: number, fallback = ''): string {
   return typeof value === 'string' ? value.slice(0, max) : fallback
 }
 
-const MOTION_PRESET_KEYS: MotionPreset[] = ['none', 'subtle', 'cinematic', 'custom']
+const MOTION_PRESET_KEYS: MotionPreset[] = [
+  'none',
+  'subtle',
+  'cinematic',
+  'editorial',
+  'neon',
+  'aurora',
+  'kinetic',
+  'custom'
+]
 
 function sanitizeMotion(value: unknown): MotionConfig {
   const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
