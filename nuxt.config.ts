@@ -1,3 +1,36 @@
+const nodeTarget = process.env.PERSONHUB_DEPLOY_TARGET === 'node'
+const nodeDataBase = process.env.PERSONHUB_DATA_DIR || '/tmp/personhub'
+
+const cloudflareStorage = {
+  profiles: {
+    driver: 'cloudflare-kv-binding',
+    binding: 'PROFILES'
+  },
+  users: {
+    driver: 'cloudflare-kv-binding',
+    binding: 'USERS'
+  },
+  uploads: {
+    driver: 'cloudflare-r2-binding',
+    binding: 'UPLOADS'
+  }
+}
+
+const nodeStorage = {
+  profiles: {
+    driver: 'fs',
+    base: `${nodeDataBase}/profiles`
+  },
+  users: {
+    driver: 'fs',
+    base: `${nodeDataBase}/users`
+  },
+  uploads: {
+    driver: 'fs',
+    base: `${nodeDataBase}/uploads`
+  }
+}
+
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-17",
   devtools: { enabled: false },
@@ -23,22 +56,9 @@ export default defineNuxtConfig({
     }
   },
   nitro: {
-    preset: "cloudflare_module",
+    preset: nodeTarget ? 'node-server' : 'cloudflare_module',
     cloudflare: { deployConfig: true, nodeCompat: true },
-    storage: {
-      profiles: {
-        driver: 'cloudflare-kv-binding',
-        binding: 'PROFILES'
-      },
-      users: {
-        driver: 'cloudflare-kv-binding',
-        binding: 'USERS'
-      },
-      uploads: {
-        driver: 'cloudflare-r2-binding',
-        binding: 'UPLOADS'
-      }
-    },
+    storage: nodeTarget ? nodeStorage : cloudflareStorage,
     devStorage: {
       profiles: {
         driver: 'fs',
