@@ -11,7 +11,26 @@ export type FontKey = 'sans' | 'serif' | 'mono' | 'round' | 'handwritten'
 
 export type Density = 'compact' | 'comfortable' | 'spacious'
 
-export type TemplateKey = 'editorial' | 'midnight' | 'ocean' | 'forest' | 'blush'
+export type TemplateKey =
+  | 'editorial'
+  | 'midnight'
+  | 'ocean'
+  | 'forest'
+  | 'blush'
+  | 'noir'
+  | 'sunset'
+  | 'mint'
+  | 'mono'
+  | 'lilac'
+  | 'sand'
+  | 'matrix'
+  | 'candy'
+  | 'ink'
+  | 'clay'
+  | 'cosmos'
+  | 'paper'
+
+export type LayoutKey = 'grid' | 'masonry' | 'list' | 'spotlight'
 
 export type MotionPreset =
   | 'none'
@@ -95,6 +114,7 @@ export interface ThemeConfig {
   font: FontKey
   density: Density
   radius: number
+  layout?: LayoutKey
 }
 
 export interface SeoConfig {

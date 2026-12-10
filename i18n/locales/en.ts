@@ -71,7 +71,61 @@ const en: Messages = {
     blush: {
       name: 'Rose Blush',
       desc: 'Nude pink with wine red, ideal for photography and personal brands'
+    },
+    noir: {
+      name: 'Noir Gold',
+      desc: 'Minimal black and white with champagne gold, made for premium photography'
+    },
+    sunset: {
+      name: 'Sunset Peach',
+      desc: 'Peach orange with dusk purple, warm and story-driven lifestyle'
+    },
+    mint: {
+      name: 'Mint Soda',
+      desc: 'Mint green with citrus yellow, a fresh and airy profile'
+    },
+    mono: {
+      name: 'Cool Mono',
+      desc: 'Monospaced type with neutral gray, made for engineers and technical writers'
+    },
+    lilac: {
+      name: 'Lilac Wave',
+      desc: 'Misty purple with lilac pink, soft and artistic'
+    },
+    sand: {
+      name: 'Dune Parchment',
+      desc: 'Sand with moss green, warm and restrained editorial character'
+    },
+    matrix: {
+      name: 'Matrix Terminal',
+      desc: 'Deep black with neon green, a hacker-terminal aesthetic'
+    },
+    candy: {
+      name: 'Candy Bubble',
+      desc: 'Cherry pink with sky blue, a playful sweet personal brand'
+    },
+    ink: {
+      name: 'Ink Vermilion',
+      desc: 'Rice paper with vermilion red, oriental minimal calligraphy'
+    },
+    clay: {
+      name: 'Clay Handmade',
+      desc: 'Terracotta with olive green, ideal for crafts and lifestyle aesthetics'
+    },
+    cosmos: {
+      name: 'Cosmic Nebula',
+      desc: 'Deep space blue with aurora teal, a futuristic tech profile'
+    },
+    paper: {
+      name: 'Paper Notes',
+      desc: 'Warm white paper with handwriting, ideal for essays and personal notes'
     }
+  },
+  layouts: {
+    grid: { label: 'Grid', desc: 'Even cards in a tidy grid' },
+    masonry: { label: 'Masonry', desc: 'Staggered heights, great for visuals' },
+    list: { label: 'List', desc: 'Wide rows, great for résumés and long copy' },
+    spotlight: { label: 'Spotlight', desc: 'A larger first card that leads the story' }
   },
   platforms: {
     x: 'X / Twitter',
@@ -105,8 +159,8 @@ const en: Messages = {
       ghost: 'See how others present themselves',
       stat1Value: '7',
       stat1Label: 'Composable sections',
-      stat2Value: '5',
-      stat2Label: 'Curated themes',
+      stat2Value: '17',
+      stat2Label: 'Basic + premium themes',
       stat3Value: '1',
       stat3Label: 'Page to tell your story',
       cardBadge: 'Featured page',
@@ -163,8 +217,8 @@ const en: Messages = {
           desc: 'Hero, about, experience, work, links, interests and contact. Combine them like building blocks.'
         },
         {
-          title: '5 curated themes',
-          desc: 'From warm editorial to midnight neon. Adjust primary and accent colors, text and background, plus fonts and density.'
+          title: '17 themes and 4 layouts',
+          desc: '5 basic themes plus 12 premium themes, with grid, masonry, list and spotlight layouts. Adjust primary and accent colors, text and background, plus fonts and density.'
         },
         {
           title: 'Reorder by dragging',
@@ -520,7 +574,11 @@ const en: Messages = {
     theme: {
       heading: 'Theme & style',
       tip: 'All adjustments apply to the preview on the right in real time. Start from a template, then fine-tune it.',
-      templates: 'Curated templates',
+      basicTemplates: 'Basic themes',
+      premiumTemplates: 'Premium themes',
+      pro: 'PRO',
+      proNote: 'Premium themes and layout variants · free to try during the beta. They will become subscription benefits when billing launches.',
+      layout: 'Layout variants',
       colors: 'Colors',
       primary: 'Primary',
       accent: 'Accent',

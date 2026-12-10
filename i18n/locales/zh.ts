@@ -53,7 +53,25 @@ const zh = {
     midnight: { name: '深夜霓虹', desc: '深空底色 × 荧光绿，适合作品集与开发者' },
     ocean: { name: '海盐蓝', desc: '清透蓝白 × 深海蓝，适合专业职场形象' },
     forest: { name: '森林绿', desc: '亚麻底色 × 苔绿与陶土，适合自然与生活方式' },
-    blush: { name: '玫瑰裸粉', desc: '裸粉底色 × 酒红，适合摄影与个人品牌' }
+    blush: { name: '玫瑰裸粉', desc: '裸粉底色 × 酒红，适合摄影与个人品牌' },
+    noir: { name: '黑白金', desc: '极简黑白 × 香槟金，高级感摄影与个人品牌' },
+    sunset: { name: '落日蜜桃', desc: '蜜桃橙 × 暮紫，温暖有故事感的生活方式' },
+    mint: { name: '薄荷苏打', desc: '薄荷绿 × 柑橘黄，清爽有氧的个人主页' },
+    mono: { name: '冷灰极简', desc: '等宽字体 × 中性灰，适合工程师与技术写作者' },
+    lilac: { name: '薰衣草电波', desc: '雾紫 × 丁香粉，柔和而有艺术气息' },
+    sand: { name: '沙丘羊皮', desc: '沙色 × 苔绿，温暖克制的编辑气质' },
+    matrix: { name: '矩阵终端', desc: '深黑底 × 荧光绿，黑客感终端美学' },
+    candy: { name: '糖果泡泡', desc: '樱桃粉 × 天空蓝，活泼甜系个人品牌' },
+    ink: { name: '水墨朱砂', desc: '宣纸底 × 朱砂红，东方极简书写感' },
+    clay: { name: '陶土手作', desc: '赤陶色 × 橄榄绿，适合手作与生活美学' },
+    cosmos: { name: '星云深空', desc: '深空蓝 × 极光青，未来感科技主页' },
+    paper: { name: '手写便笺', desc: '暖白纸 × 手写体，适合随笔与个人记录' }
+  },
+  layouts: {
+    grid: { label: '网格', desc: '等宽卡片，整齐排布' },
+    masonry: { label: '瀑布流', desc: '高低错落，适合图片作品' },
+    list: { label: '列表', desc: '横向大卡，适合履历与长文' },
+    spotlight: { label: '聚焦', desc: '首项放大，突出重点作品' }
   },
   platforms: {
     x: 'X / Twitter',
@@ -87,8 +105,8 @@ const zh = {
       ghost: '看看别人怎么展示',
       stat1Value: '7',
       stat1Label: '可组合展示区块',
-      stat2Value: '5',
-      stat2Label: '精选主题模板',
+      stat2Value: '17',
+      stat2Label: '基础 + 高级主题',
       stat3Value: '1',
       stat3Label: '页面讲完你的故事',
       cardBadge: '推荐主页',
@@ -136,8 +154,8 @@ const zh = {
           desc: '首屏、关于我、职业履历、作品项目、链接聚合、兴趣标签、联系我。像搭积木一样组合。'
         },
         {
-          title: '5 套精选主题',
-          desc: '从暖白编辑到深夜霓虹。主色、辅色、文字色、背景色，以及字体与密度都可调整。'
+          title: '17 套主题与 4 种版式',
+          desc: '5 套基础主题 + 12 套高级主题，并支持网格、瀑布流、列表与聚焦版式。主色、辅色、文字色、背景色、字体与密度都可调整。'
         },
         {
           title: '拖拽即可排序',
@@ -493,7 +511,11 @@ const zh = {
     theme: {
       heading: '主题与样式',
       tip: '所有调整会实时应用到右侧预览。你可以从模板出发，再微调成自己的样子。',
-      templates: '精选模板',
+      basicTemplates: '基础主题',
+      premiumTemplates: '高级主题',
+      pro: 'PRO',
+      proNote: '高级主题与版式变体 · 内测期间可免费体验，计费上线后将作为订阅权益。',
+      layout: '版式变体',
       colors: '配色',
       primary: '主色',
       accent: '辅色',

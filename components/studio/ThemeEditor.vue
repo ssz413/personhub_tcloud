@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import type { Density, FontKey, Profile, TemplateKey, ThemeConfig } from '~/types/profile'
-import { DENSITIES, FONTS, TEMPLATE_HERO, TEMPLATES } from '~/utils/theme'
+import type { Density, FontKey, LayoutKey, Profile, TemplateKey, ThemeConfig } from '~/types/profile'
+import {
+  BASIC_TEMPLATES,
+  DENSITIES,
+  FONTS,
+  LAYOUTS,
+  PREMIUM_TEMPLATES,
+  TEMPLATE_HERO
+} from '~/utils/theme'
 
 const props = defineProps<{ profile: Profile }>()
 const { t } = useI18n()
 const theme = props.profile.theme
 const themeRef = computed(() => props.profile.theme)
+const layout = computed<LayoutKey>(() => themeRef.value.layout ?? 'grid')
 
 const colorFields = computed<{ key: 'primary' | 'accent' | 'text' | 'background'; label: string }[]>(() => [
   { key: 'primary', label: t('editors.theme.primary') },
@@ -18,7 +26,8 @@ const fontEntries = Object.keys(FONTS) as FontKey[]
 const densityEntries = Object.keys(DENSITIES) as Density[]
 
 function applyTemplate(template: { key: TemplateKey; theme: ThemeConfig }) {
-  Object.assign(themeRef.value, template.theme)
+  const keepLayout = themeRef.value.layout ?? 'grid'
+  Object.assign(themeRef.value, template.theme, { layout: keepLayout })
   const hero = TEMPLATE_HERO[template.key]
   if (hero) {
     props.profile.avatarGradient = hero.avatar
@@ -31,6 +40,10 @@ function applyTemplate(template: { key: TemplateKey; theme: ThemeConfig }) {
 function setColor(key: 'primary' | 'accent' | 'text' | 'background', value: string) {
   themeRef.value[key] = value
 }
+
+function setLayout(key: LayoutKey) {
+  themeRef.value.layout = key
+}
 </script>
 
 <template>
@@ -42,10 +55,10 @@ function setColor(key: 'primary' | 'accent' | 'text' | 'background', value: stri
     <p class="editor-tip">{{ t('editors.theme.tip') }}</p>
 
     <div class="field">
-      <label>{{ t('editors.theme.templates') }}</label>
+      <label>{{ t('editors.theme.basicTemplates') }}</label>
       <div class="template-grid">
         <button
-          v-for="tpl in TEMPLATES"
+          v-for="tpl in BASIC_TEMPLATES"
           :key="tpl.key"
           type="button"
           class="template-card"
@@ -60,6 +73,56 @@ function setColor(key: 'primary' | 'accent' | 'text' | 'background', value: stri
           </span>
           <strong :style="{ color: tpl.theme.text }">{{ t(`templates.${tpl.key}.name`) }}</strong>
           <small :style="{ color: tpl.theme.text }">{{ t(`templates.${tpl.key}.desc`) }}</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="premium-label">
+        {{ t('editors.theme.premiumTemplates') }}
+        <span class="tpl-pro">{{ t('editors.theme.pro') }}</span>
+      </label>
+      <p class="premium-note">{{ t('editors.theme.proNote') }}</p>
+      <div class="template-grid">
+        <button
+          v-for="tpl in PREMIUM_TEMPLATES"
+          :key="tpl.key"
+          type="button"
+          class="template-card"
+          :class="{ 'is-active': themeRef.template === tpl.key }"
+          :style="{ background: tpl.theme.background }"
+          @click="applyTemplate(tpl)"
+        >
+          <span class="tpl-tag">PRO</span>
+          <span class="tpl-dots">
+            <i :style="{ background: tpl.theme.primary }" />
+            <i :style="{ background: tpl.theme.accent }" />
+            <i :style="{ background: tpl.theme.text }" />
+          </span>
+          <strong :style="{ color: tpl.theme.text }">{{ t(`templates.${tpl.key}.name`) }}</strong>
+          <small :style="{ color: tpl.theme.text }">{{ t(`templates.${tpl.key}.desc`) }}</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>
+        {{ t('editors.theme.layout') }}
+        <span class="field-hint">{{ t(`layouts.${layout}.desc`) }}</span>
+      </label>
+      <div class="layout-grid">
+        <button
+          v-for="item in LAYOUTS"
+          :key="item.key"
+          type="button"
+          class="layout-card"
+          :class="{ 'is-active': layout === item.key }"
+          @click="setLayout(item.key)"
+        >
+          <span class="layout-preview" :class="`is-${item.key}`" aria-hidden="true">
+            <i /><i /><i /><i />
+          </span>
+          <strong>{{ t(`layouts.${item.key}.label`) }}</strong>
         </button>
       </div>
     </div>
@@ -128,6 +191,7 @@ function setColor(key: 'primary' | 'accent' | 'text' | 'background', value: stri
 }
 
 .template-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -230,5 +294,131 @@ function setColor(key: 'primary' | 'accent' | 'text' | 'background', value: stri
   border-color: var(--accent);
   color: var(--accent);
   background: rgba(228, 87, 46, 0.05);
+}
+
+.premium-label {
+  align-items: center;
+  gap: 7px;
+}
+
+.tpl-pro {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+
+.premium-note {
+  margin: -2px 0 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(228, 87, 46, 0.35);
+  background: rgba(228, 87, 46, 0.05);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--accent);
+}
+
+.tpl-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(20, 18, 15, 0.62);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(4px);
+}
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.layout-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  transition: border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.layout-card.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(228, 87, 46, 0.12);
+}
+
+.layout-card strong {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.layout-preview {
+  display: grid;
+  gap: 2px;
+  width: 42px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 5px;
+  background: var(--paper-2);
+}
+
+.layout-preview i {
+  display: block;
+  border-radius: 2px;
+  background: rgba(27, 23, 18, 0.3);
+}
+
+.layout-preview.is-grid {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.layout-preview.is-masonry {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 5px;
+}
+
+.layout-preview.is-masonry i:nth-child(1) {
+  grid-row: span 3;
+}
+
+.layout-preview.is-masonry i:nth-child(2) {
+  grid-row: span 2;
+}
+
+.layout-preview.is-masonry i:nth-child(3) {
+  grid-row: span 2;
+}
+
+.layout-preview.is-masonry i:nth-child(4) {
+  grid-row: span 3;
+}
+
+.layout-preview.is-list {
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, 1fr);
+}
+
+.layout-preview.is-spotlight {
+  grid-template-columns: 1.5fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.layout-preview.is-spotlight i:first-child {
+  grid-row: span 2;
 }
 </style>

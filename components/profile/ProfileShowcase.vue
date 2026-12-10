@@ -12,6 +12,7 @@ const { t } = useI18n()
 
 const items = computed(() => (props.kind === 'experience' ? props.profile.experiences : props.profile.works))
 const num = computed(() => String(props.index).padStart(2, '0'))
+const layout = computed(() => props.profile.theme.layout ?? 'grid')
 
 const heading = computed(() =>
   props.kind === 'experience'
@@ -141,7 +142,7 @@ function open(card: ShowcaseCard) {
         <div
           ref="storyTrack"
           class="grid"
-          :class="{ 'story-track': storyActive }"
+          :class="[`layout-${layout}`, { 'story-track': storyActive }]"
           :style="storyActive ? { transform: `translate3d(-${shift}px, 0, 0)` } : undefined"
         >
           <article
@@ -191,6 +192,96 @@ function open(card: ShowcaseCard) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: var(--p-gap);
+}
+
+/* ---------- 版式变体 ---------- */
+.grid.layout-masonry:not(.story-track) {
+  display: block;
+  columns: 3;
+  column-gap: var(--p-gap);
+}
+
+.grid.layout-masonry:not(.story-track) .card {
+  display: inline-flex;
+  width: 100%;
+  margin-bottom: var(--p-gap);
+  break-inside: avoid;
+}
+
+.grid.layout-masonry:not(.story-track) .cover {
+  aspect-ratio: 4 / 5;
+}
+
+.grid.layout-masonry:not(.story-track) .card:nth-child(3n + 2) .cover {
+  aspect-ratio: 3 / 2;
+}
+
+.grid.layout-masonry:not(.story-track) .card:nth-child(3n) .cover {
+  aspect-ratio: 1 / 1;
+}
+
+.grid.layout-list:not(.story-track) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grid.layout-list:not(.story-track) .card {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.grid.layout-list:not(.story-track) .cover {
+  flex: 0 0 32%;
+  aspect-ratio: auto;
+  min-height: 168px;
+}
+
+.grid.layout-list:not(.story-track) .body {
+  padding: 18px 22px;
+}
+
+.grid.layout-list:not(.story-track) h3 {
+  font-size: 21px;
+}
+
+.grid.layout-spotlight:not(.story-track) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid.layout-spotlight:not(.story-track) .card:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.grid.layout-spotlight:not(.story-track) .card:first-child .cover {
+  aspect-ratio: 16 / 10;
+}
+
+.grid.layout-spotlight:not(.story-track) .card:first-child h3 {
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+
+.grid.layout-spotlight:not(.story-track) .card:first-child .desc {
+  -webkit-line-clamp: 3;
+  font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+  .grid.layout-masonry:not(.story-track) {
+    columns: 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .grid.layout-spotlight:not(.story-track) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid.layout-spotlight:not(.story-track) .card:first-child {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
 }
 
 .works-story.is-story {
@@ -383,6 +474,28 @@ h3 {
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+
+  .grid.layout-masonry:not(.story-track) {
+    columns: 1;
+  }
+
+  .grid.layout-list:not(.story-track) .card {
+    flex-direction: column;
+  }
+
+  .grid.layout-list:not(.story-track) .cover {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .grid.layout-spotlight:not(.story-track) {
+    grid-template-columns: 1fr;
+  }
+
+  .grid.layout-spotlight:not(.story-track) .card:first-child {
+    grid-column: span 1;
   }
 }
 </style>
