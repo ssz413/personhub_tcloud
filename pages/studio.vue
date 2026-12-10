@@ -329,6 +329,7 @@ async function onLogout() {
               :saved-at="savedAt"
               @export="exportJson"
               @reset="resetDemo"
+              @notify="showToast"
             />
           </div>
 

@@ -2,7 +2,11 @@
 import type { Profile } from '~/types/profile'
 
 const props = defineProps<{ profile: Profile; savedAt: string }>()
-const emit = defineEmits<{ (e: 'reset'): void; (e: 'export'): void }>()
+const emit = defineEmits<{
+  (e: 'reset'): void
+  (e: 'export'): void
+  (e: 'notify', message: string): void
+}>()
 const { t } = useI18n()
 
 const profile = props.profile
@@ -10,6 +14,71 @@ const profile = props.profile
 function toggleBranding() {
   profile.removeBranding = !profile.removeBranding
 }
+
+const qrPreview = ref('')
+const qrLoading = ref(false)
+const qrError = ref(false)
+const publicUrl = ref('')
+const copied = ref(false)
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
+
+async function makeQr(size: number): Promise<string> {
+  const { default: QRCode } = await import('qrcode')
+  return QRCode.toDataURL(publicUrl.value, {
+    width: size,
+    margin: 2,
+    errorCorrectionLevel: 'M',
+    color: { dark: '#1b1712', light: '#ffffff' }
+  })
+}
+
+async function renderQr() {
+  if (!import.meta.client) return
+  publicUrl.value = `${window.location.origin}/u/${props.profile.username}`
+  qrLoading.value = true
+  qrError.value = false
+  try {
+    qrPreview.value = await makeQr(360)
+  } catch {
+    qrError.value = true
+  } finally {
+    qrLoading.value = false
+  }
+}
+
+async function downloadQr() {
+  if (!publicUrl.value) return
+  try {
+    const dataUrl = await makeQr(1024)
+    const anchor = document.createElement('a')
+    anchor.href = dataUrl
+    anchor.download = `personhub-${props.profile.username}-qr.png`
+    anchor.click()
+    emit('notify', t('editors.settings.qr.downloaded'))
+  } catch {
+    emit('notify', t('editors.settings.qr.failed'))
+  }
+}
+
+async function copyLink() {
+  if (!publicUrl.value) return
+  try {
+    await navigator.clipboard.writeText(publicUrl.value)
+    copied.value = true
+    clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => {
+      copied.value = false
+    }, 1800)
+  } catch {
+    emit('notify', t('editors.settings.qr.failed'))
+  }
+}
+
+onMounted(renderQr)
+
+onBeforeUnmount(() => {
+  clearTimeout(copiedTimer)
+})
 </script>
 
 <template>
@@ -27,6 +96,50 @@ function toggleBranding() {
         <strong>{{ profile.username }}</strong>
       </div>
       <p class="field-hint">{{ t('editors.settings.addressLocked') }}</p>
+    </div>
+
+    <div class="field">
+      <label>
+        {{ t('editors.settings.qr.heading') }}
+        <span class="field-hint">{{ t('editors.settings.qr.badge') }}</span>
+      </label>
+      <div class="qr-card">
+        <div class="qr-frame">
+          <img
+            v-if="qrPreview"
+            :src="qrPreview"
+            :alt="t('editors.settings.qr.alt')"
+            width="148"
+            height="148"
+          />
+          <span v-else class="qr-placeholder">
+            {{ qrError ? t('editors.settings.qr.failed') : t('editors.settings.qr.generating') }}
+          </span>
+        </div>
+        <div class="qr-info">
+          <p class="qr-desc">{{ t('editors.settings.qr.desc') }}</p>
+          <code class="qr-url">{{ publicUrl || `…/u/${profile.username}` }}</code>
+          <div class="qr-actions">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              :disabled="qrLoading || !qrPreview"
+              @click="downloadQr"
+            >
+              {{ t('editors.settings.qr.download') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              :disabled="!publicUrl"
+              @click="copyLink"
+            >
+              {{ copied ? t('editors.settings.qr.copied') : t('editors.settings.qr.copy') }}
+            </button>
+          </div>
+          <p class="field-hint">{{ t('editors.settings.qr.hint') }}</p>
+        </div>
+      </div>
     </div>
 
     <div class="field">
@@ -116,5 +229,80 @@ function toggleBranding() {
 .saved-line {
   margin-top: 10px;
   line-height: 1.7;
+}
+
+.qr-card {
+  display: flex;
+  gap: 13px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.qr-frame {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  overflow: hidden;
+}
+
+.qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.qr-placeholder {
+  padding: 0 10px;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--ink-faint);
+}
+
+.qr-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.qr-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.qr-url {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--paper-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qr-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+@media (max-width: 380px) {
+  .qr-card {
+    flex-direction: column;
+  }
 }
 </style>
