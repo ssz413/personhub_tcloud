@@ -24,6 +24,7 @@ const motion = computed(() => motionOf(props.profile))
 const storyEnabled = computed(() => motion.value.scrollStory)
 const motionReady = ref(false)
 let revealObserver: IntersectionObserver | null = null
+let revealFallbackTimer: ReturnType<typeof setTimeout> | undefined
 
 function prefersReducedMotion(): boolean {
   return import.meta.client && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -32,6 +33,8 @@ function prefersReducedMotion(): boolean {
 function teardownReveal() {
   revealObserver?.disconnect()
   revealObserver = null
+  if (revealFallbackTimer) clearTimeout(revealFallbackTimer)
+  revealFallbackTimer = undefined
   motionReady.value = false
   if (!import.meta.client) return
   document
@@ -39,26 +42,44 @@ function teardownReveal() {
     .forEach((el) => el.classList.remove('is-visible'))
 }
 
+/** 兜底：把已进入视口的区块标记为可见，避免个别浏览器 IO 回调不触发 */
+function revealVisible(threshold = 0.92) {
+  if (!import.meta.client) return
+  if (!motion.value.scrollReveal || !motionReady.value) return
+  const vh = window.innerHeight || document.documentElement.clientHeight
+  document
+    .querySelectorAll<HTMLElement>('.profile-root [data-reveal]:not(.is-visible)')
+    .forEach((el) => {
+      const rect = el.getBoundingClientRect()
+      if (rect.top < vh * threshold && rect.bottom > 0) el.classList.add('is-visible')
+    })
+}
+
 function setupReveal() {
   if (!import.meta.client) return
   teardownReveal()
-  if (!motion.value.scrollReveal || prefersReducedMotion()) return
-  if (typeof IntersectionObserver === 'undefined') return
+  if (!motion.value.scrollReveal) return
+  // 减少动态效果时也保留纯淡入，避免整页完全静态
   motionReady.value = true
   nextTick(() => {
     const root = document.querySelector('.profile-root')
     if (!root) return
-    revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          entry.target.classList.add('is-visible')
-          revealObserver?.unobserve(entry.target)
-        })
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
-    )
-    root.querySelectorAll('[data-reveal]').forEach((el) => revealObserver?.observe(el))
+    const targets = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'))
+    if (typeof IntersectionObserver !== 'undefined') {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return
+            entry.target.classList.add('is-visible')
+            revealObserver?.unobserve(entry.target)
+          })
+        },
+        { threshold: 0.01, rootMargin: '0px 0px -4% 0px' }
+      )
+      targets.forEach((el) => revealObserver?.observe(el))
+    }
+    // 首屏兜底：IO 未在 700ms 内触发时直接显示当前视口内容
+    revealFallbackTimer = setTimeout(() => revealVisible(1), 700)
   })
 }
 
@@ -203,6 +224,7 @@ function onScroll() {
     if (el && el.getBoundingClientRect().top <= 150) current = key
   }
   activeBlock.value = current
+  revealVisible()
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -962,11 +984,18 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .profile-root.motion-reveal [data-reveal] {
+    opacity: 0;
+    transform: none;
+    clip-path: none;
+    filter: none;
+    transition: opacity 0.5s ease;
+  }
+
+  .profile-root.motion-reveal [data-reveal].is-visible {
     opacity: 1;
     transform: none;
     clip-path: none;
     filter: none;
-    transition: none;
   }
 
   .profile-root.motion-lift :deep([data-tilt]:hover) {
@@ -990,13 +1019,24 @@ onBeforeUnmount(() => {
     display: none;
   }
 
-  .profile-root.motion-scheme-editorial [data-reveal],
-  .profile-root.motion-scheme-neon [data-reveal],
-  .profile-root.motion-scheme-aurora [data-reveal] {
-    opacity: 1;
+  /* 高级方案在减少动态时只保留淡入，去掉位移、模糊与擦除 */
+  .profile-root.motion-scheme-editorial.motion-reveal [data-reveal]:not(.is-visible),
+  .profile-root.motion-scheme-neon.motion-reveal [data-reveal]:not(.is-visible),
+  .profile-root.motion-scheme-aurora.motion-reveal [data-reveal]:not(.is-visible) {
+    opacity: 0;
     transform: none;
     filter: none;
     clip-path: none;
+    transition: opacity 0.5s ease;
+  }
+
+  .profile-root.motion-scheme-editorial.motion-reveal [data-reveal] :deep(.p-section-inner) {
+    clip-path: none;
+  }
+
+  .profile-root.motion-scheme-editorial [data-reveal] :deep(.p-title)::after {
+    transition: none;
+    transform: scaleX(1);
   }
 
   .profile-root.motion-scheme-kinetic .scroll-progress {
