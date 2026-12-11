@@ -1,6 +1,8 @@
-import type { BlockKey, MotionConfig, MotionPreset, Profile } from '~/types/profile'
+import type { BlockKey, MotionConfig, MotionPreset, Profile, ThemeConfig } from '~/types/profile'
 import { mockProfiles, recommendedUsernames } from '~/data/mockProfiles'
 import { DEFAULT_MOTION } from '~/utils/motion'
+import { FONTS } from '~/utils/theme'
+import { sanitizeCustomCss, sanitizeCustomFont } from '~/utils/customCss'
 
 const USERNAME_PATTERN = /^[a-z0-9-]{1,24}$/
 const BLOCK_KEYS: BlockKey[] = ['hero', 'about', 'experience', 'works', 'links', 'interests', 'contact']
@@ -88,6 +90,19 @@ function sanitizeMotion(value: unknown): MotionConfig {
   }
 }
 
+function sanitizeTheme(value: unknown): ThemeConfig {
+  const raw = (value && typeof value === 'object' ? value : {}) as ThemeConfig
+  const theme = { ...raw }
+  if (!Object.prototype.hasOwnProperty.call(FONTS, theme.font)) theme.font = 'sans'
+  const customFont = sanitizeCustomFont(theme.customFont)
+  const customCss = sanitizeCustomCss(theme.customCss)
+  if (customFont) theme.customFont = customFont
+  else delete theme.customFont
+  if (customCss) theme.customCss = customCss
+  else delete theme.customCss
+  return theme
+}
+
 export function sanitizeProfile(input: unknown): Profile | null {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null
   const raw = input as Record<string, unknown>
@@ -121,7 +136,7 @@ export function sanitizeProfile(input: unknown): Profile | null {
     works: profile.works.slice(0, LIMITS.stories),
     links: profile.links.slice(0, LIMITS.links),
     interests: profile.interests.slice(0, LIMITS.interests),
-    theme: profile.theme,
+    theme: sanitizeTheme(raw.theme),
     contact: profile.contact,
     seo: {
       title: text(seo.title, 80),

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { BlockKey, Profile, ShowcaseCard } from '~/types/profile'
 import { motionOf } from '~/utils/motion'
+import { BRAND_FONT_FAMILY, FONTS } from '~/utils/theme'
+import { sanitizeCustomCss, sanitizeCustomFont } from '~/utils/customCss'
 
 const props = defineProps<{ profile: Profile; preview?: boolean }>()
 
@@ -23,6 +25,44 @@ const year = new Date().getFullYear()
 const motion = computed(() => motionOf(props.profile))
 const storyEnabled = computed(() => motion.value.scrollStory)
 const motionReady = ref(false)
+
+/** 精选字体按需加载，只使用内置白名单地址 */
+const curatedFontSource = computed(() => FONTS[props.profile.theme.font]?.source ?? '')
+useHead(() => ({
+  link: curatedFontSource.value
+    ? [
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
+        { rel: 'stylesheet', href: curatedFontSource.value, key: 'personhub-curated-font' }
+      ]
+    : []
+}))
+
+/** 品牌字体 @font-face 与受控自定义 CSS，统一以文本注入，服务端与客户端都会清洗 */
+const inlineStyles = computed(() => {
+  const parts: string[] = []
+  const customFont = sanitizeCustomFont(props.profile.theme.customFont)
+  if (props.profile.theme.font === 'custom' && customFont) {
+    parts.push(
+      `@font-face{font-family:"${BRAND_FONT_FAMILY}";src:url("${customFont.url}") format("woff2");font-display:swap;}`
+    )
+  }
+  const customCss = sanitizeCustomCss(props.profile.theme.customCss)
+  if (customCss) parts.push(customCss)
+  return parts.join('\n')
+})
+
+useHead(() => ({
+  style: inlineStyles.value
+    ? [
+        {
+          id: 'personhub-profile-inline',
+          key: 'personhub-profile-inline',
+          textContent: inlineStyles.value
+        }
+      ]
+    : []
+}))
+
 let revealObserver: IntersectionObserver | null = null
 let revealFallbackTimer: ReturnType<typeof setTimeout> | undefined
 

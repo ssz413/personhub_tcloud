@@ -1,6 +1,15 @@
 import type { BlockMeta, Density, FontKey, LayoutKey, TemplateKey, ThemeConfig } from '~/types/profile'
 
-export const FONTS: Record<FontKey, { stack: string }> = {
+export interface FontMeta {
+  stack: string
+  /** 精选字体需要加载的样式表地址 */
+  source?: string
+}
+
+/** 品牌字体统一使用固定字族名，避免用户输入进入 CSS */
+export const BRAND_FONT_FAMILY = 'PersonHub Brand'
+
+export const FONTS: Record<FontKey, FontMeta> = {
   sans: {
     stack:
       '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'
@@ -16,8 +25,47 @@ export const FONTS: Record<FontKey, { stack: string }> = {
   },
   handwritten: {
     stack: '"Kaiti SC", "KaiTi", "STKaiti", "Bradley Hand", cursive'
+  },
+  'noto-sans': {
+    stack: '"Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif',
+    source: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap'
+  },
+  'noto-serif': {
+    stack: '"Noto Serif SC", "Songti SC", Georgia, serif',
+    source: 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&display=swap'
+  },
+  lxgw: {
+    stack: '"LXGW WenKai", "Kaiti SC", "STKaiti", serif',
+    source: 'https://fonts.googleapis.com/css2?family=LXGW+WenKai&display=swap'
+  },
+  playfair: {
+    stack: '"Playfair Display", "Songti SC", Georgia, serif',
+    source: 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap'
+  },
+  inter: {
+    stack: '"Inter", -apple-system, "PingFang SC", sans-serif',
+    source: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'
+  },
+  space: {
+    stack: '"Space Grotesk", -apple-system, "PingFang SC", sans-serif',
+    source: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap'
+  },
+  'plex-mono': {
+    stack: '"IBM Plex Mono", "SF Mono", Menlo, monospace',
+    source: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap'
+  },
+  cormorant: {
+    stack: '"Cormorant Garamond", "Songti SC", Georgia, serif',
+    source: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap'
+  },
+  custom: {
+    stack: `"${BRAND_FONT_FAMILY}", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`
   }
 }
+
+export const CURATED_FONT_KEYS = (Object.keys(FONTS) as FontKey[]).filter(
+  (key) => Boolean(FONTS[key].source)
+)
 
 export const DENSITIES: Record<
   Density,
@@ -422,12 +470,16 @@ export function isDarkColor(hex: string): boolean {
 export function themeStyle(theme: ThemeConfig): Record<string, string> {
   const dark = isDarkColor(theme.background)
   const density = DENSITIES[theme.density] ?? DENSITIES.comfortable
+  const fontStack =
+    theme.font === 'custom' && !theme.customFont?.url
+      ? FONTS.sans.stack
+      : FONTS[theme.font]?.stack ?? FONTS.sans.stack
   return {
     '--p-bg': theme.background,
     '--p-text': theme.text,
     '--p-primary': theme.primary,
     '--p-accent': theme.accent,
-    '--p-font': FONTS[theme.font]?.stack ?? FONTS.sans.stack,
+    '--p-font': fontStack,
     '--p-muted': rgba(theme.text, 0.66),
     '--p-faint': rgba(theme.text, 0.45),
     '--p-border': rgba(theme.text, dark ? 0.18 : 0.14),

@@ -7,7 +7,21 @@ export type BlockKey =
   | 'interests'
   | 'contact'
 
-export type FontKey = 'sans' | 'serif' | 'mono' | 'round' | 'handwritten'
+export type FontKey =
+  | 'sans'
+  | 'serif'
+  | 'mono'
+  | 'round'
+  | 'handwritten'
+  | 'noto-sans'
+  | 'noto-serif'
+  | 'lxgw'
+  | 'playfair'
+  | 'inter'
+  | 'space'
+  | 'plex-mono'
+  | 'cormorant'
+  | 'custom'
 
 export type Density = 'compact' | 'comfortable' | 'spacious'
 
@@ -105,6 +119,11 @@ export interface ContactInfo {
   showWechat: boolean
 }
 
+export interface CustomFontConfig {
+  name: string
+  url: string
+}
+
 export interface ThemeConfig {
   template: TemplateKey
   primary: string
@@ -115,6 +134,8 @@ export interface ThemeConfig {
   density: Density
   radius: number
   layout?: LayoutKey
+  customFont?: CustomFontConfig
+  customCss?: string
 }
 
 export interface SeoConfig {

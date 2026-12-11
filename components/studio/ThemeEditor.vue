@@ -2,6 +2,7 @@
 import type { Density, FontKey, LayoutKey, Profile, TemplateKey, ThemeConfig } from '~/types/profile'
 import {
   BASIC_TEMPLATES,
+  CURATED_FONT_KEYS,
   DENSITIES,
   FONTS,
   LAYOUTS,
@@ -14,6 +15,11 @@ const { t } = useI18n()
 const theme = props.profile.theme
 const themeRef = computed(() => props.profile.theme)
 const layout = computed<LayoutKey>(() => themeRef.value.layout ?? 'grid')
+const curatedFontKeys = CURATED_FONT_KEYS
+const brandFont = computed(() => themeRef.value.customFont)
+const cssLength = computed(() => themeRef.value.customCss?.length ?? 0)
+const fontUploading = ref(false)
+const fontError = ref('')
 
 const colorFields = computed<{ key: 'primary' | 'accent' | 'text' | 'background'; label: string }[]>(() => [
   { key: 'primary', label: t('editors.theme.primary') },
@@ -22,7 +28,9 @@ const colorFields = computed<{ key: 'primary' | 'accent' | 'text' | 'background'
   { key: 'background', label: t('editors.theme.background') }
 ])
 
-const fontEntries = Object.keys(FONTS) as FontKey[]
+const fontEntries = (Object.keys(FONTS) as FontKey[]).filter(
+  (key) => !FONTS[key].source && key !== 'custom'
+)
 const densityEntries = Object.keys(DENSITIES) as Density[]
 
 function applyTemplate(template: { key: TemplateKey; theme: ThemeConfig }) {
@@ -43,6 +51,73 @@ function setColor(key: 'primary' | 'accent' | 'text' | 'background', value: stri
 
 function setLayout(key: LayoutKey) {
   themeRef.value.layout = key
+}
+
+/** 编辑器按钮同步加载精选字体，让按钮本身也能显示真实字形 */
+function ensureCuratedFont(key: FontKey) {
+  if (!import.meta.client) return
+  const source = FONTS[key]?.source
+  if (!source) return
+  const id = `personhub-font-${key}`
+  if (document.getElementById(id)) return
+  const link = document.createElement('link')
+  link.id = id
+  link.rel = 'stylesheet'
+  link.href = source
+  document.head.appendChild(link)
+}
+
+function selectFont(key: FontKey) {
+  themeRef.value.font = key
+  ensureCuratedFont(key)
+}
+
+function fontErrorMessage(value: unknown): string {
+  const err = value as { data?: { statusMessage?: string; message?: string } }
+  return (
+    err?.data?.statusMessage || err?.data?.message || t('editors.theme.fontUploadFailed')
+  )
+}
+
+async function onFontFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+
+  fontError.value = ''
+  if (!file.name.toLowerCase().endsWith('.woff2')) {
+    fontError.value = t('editors.theme.fontInvalidType')
+    return
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    fontError.value = t('editors.theme.fontTooLarge')
+    return
+  }
+
+  fontUploading.value = true
+  try {
+    const form = new FormData()
+    form.append('file', file)
+    const result = await $fetch<{ url: string }>('/api/uploads', {
+      method: 'POST',
+      body: form
+    })
+    themeRef.value.customFont = {
+      name: file.name.replace(/\.woff2$/i, ''),
+      url: result.url
+    }
+    themeRef.value.font = 'custom'
+  } catch (err) {
+    fontError.value = fontErrorMessage(err)
+  } finally {
+    fontUploading.value = false
+  }
+}
+
+function removeBrandFont() {
+  themeRef.value.customFont = undefined
+  if (themeRef.value.font === 'custom') themeRef.value.font = 'sans'
 }
 </script>
 
@@ -152,11 +227,78 @@ function setLayout(key: LayoutKey) {
           class="font-btn"
           :class="{ 'is-active': theme.font === key }"
           :style="{ fontFamily: FONTS[key].stack }"
-          @click="theme.font = key"
+          @click="selectFont(key)"
         >
           {{ t(`fonts.${key}`) }}
         </button>
       </div>
+    </div>
+
+    <div class="field">
+      <label class="premium-label">
+        {{ t('editors.theme.curatedFonts') }}
+        <span class="tpl-pro">{{ t('editors.theme.pro') }}</span>
+      </label>
+      <p class="premium-note">{{ t('editors.theme.fontProNote') }}</p>
+      <div class="font-list">
+        <button
+          v-for="key in curatedFontKeys"
+          :key="key"
+          type="button"
+          class="font-btn"
+          :class="{ 'is-active': theme.font === key }"
+          :style="{ fontFamily: FONTS[key].stack }"
+          @click="selectFont(key)"
+        >
+          {{ t(`fonts.${key}`) }}
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="premium-label">
+        {{ t('editors.theme.brandFont') }}
+        <span class="tpl-pro">{{ t('editors.theme.pro') }}</span>
+      </label>
+      <div class="brand-font">
+        <div class="brand-font-row">
+          <label class="mini-btn upload-btn" :class="{ 'is-busy': fontUploading }">
+            <input
+              type="file"
+              accept=".woff2,font/woff2"
+              hidden
+              :disabled="fontUploading"
+              @change="onFontFile"
+            />
+            {{ fontUploading ? t('editors.theme.uploading') : t('editors.theme.uploadFont') }}
+          </label>
+          <button v-if="brandFont" type="button" class="mini-btn danger" @click="removeBrandFont">
+            {{ t('editors.theme.removeFont') }}
+          </button>
+        </div>
+        <p v-if="brandFont" class="brand-font-current">
+          <strong>{{ brandFont.name }}</strong>
+          <span v-if="theme.font === 'custom'">{{ t('editors.theme.brandFontActive') }}</span>
+        </p>
+        <p v-if="fontError" class="upload-error">{{ fontError }}</p>
+        <p class="field-hint">{{ t('editors.theme.brandFontHint') }}</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="premium-label">
+        {{ t('editors.theme.customCss') }}
+        <span class="tpl-pro">{{ t('editors.theme.pro') }}</span>
+        <span class="field-hint">{{ cssLength }}/6000</span>
+      </label>
+      <textarea
+        v-model="themeRef.customCss"
+        class="custom-css"
+        rows="7"
+        spellcheck="false"
+        :placeholder="t('editors.theme.customCssPlaceholder')"
+      />
+      <p class="field-hint">{{ t('editors.theme.customCssHint') }}</p>
     </div>
 
     <div class="field">
@@ -294,6 +436,70 @@ function setLayout(key: LayoutKey) {
   border-color: var(--accent);
   color: var(--accent);
   background: rgba(228, 87, 46, 0.05);
+}
+
+.brand-font {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.brand-font-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.brand-font-current {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.brand-font-current strong {
+  font-size: 12px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brand-font-current span {
+  font-size: 10px;
+  color: var(--accent);
+}
+
+.upload-error {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--accent);
+}
+
+.custom-css {
+  width: 100%;
+  min-height: 130px;
+  resize: vertical;
+  padding: 10px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #171512;
+  color: #e9e4da;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.custom-css:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.custom-css::placeholder {
+  color: rgba(233, 228, 218, 0.32);
 }
 
 .premium-label {

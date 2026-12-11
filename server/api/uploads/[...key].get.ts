@@ -3,26 +3,27 @@ const EXT_MIME: Record<string, string> = {
   png: 'image/png',
   webp: 'image/webp',
   gif: 'image/gif',
-  avif: 'image/avif'
+  avif: 'image/avif',
+  woff2: 'font/woff2'
 }
 
 const KEY_PATTERN =
-  /^images\/[a-z0-9-]{1,24}\/\d{4}\/\d{2}\/[a-f0-9-]{36}\.(jpg|png|webp|gif|avif)$/
+  /^(images|fonts)\/[a-z0-9-]{1,24}\/\d{4}\/\d{2}\/[a-f0-9-]{36}\.(jpg|png|webp|gif|avif|woff2)$/
 
 export default defineEventHandler(async (event) => {
   const key = getRouterParam(event, 'key') || ''
   if (!KEY_PATTERN.test(key)) {
-    throw createError({ statusCode: 404, statusMessage: '图片不存在' })
+    throw createError({ statusCode: 404, statusMessage: '文件不存在' })
   }
 
   let raw: unknown
   try {
     raw = await useStorage('uploads').getItemRaw(key)
   } catch {
-    throw createError({ statusCode: 404, statusMessage: '图片不存在' })
+    throw createError({ statusCode: 404, statusMessage: '文件不存在' })
   }
   if (!raw) {
-    throw createError({ statusCode: 404, statusMessage: '图片不存在' })
+    throw createError({ statusCode: 404, statusMessage: '文件不存在' })
   }
 
   let bytes: Uint8Array
