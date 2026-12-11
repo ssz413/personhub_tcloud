@@ -2,6 +2,7 @@
 import type { Density, FontKey, LayoutKey, Profile, TemplateKey, ThemeConfig } from '~/types/profile'
 import {
   BASIC_TEMPLATES,
+  BRAND_FONT_FAMILY,
   CURATED_FONT_KEYS,
   DENSITIES,
   FONTS,
@@ -103,6 +104,15 @@ async function onFontFile(event: Event) {
       method: 'POST',
       body: form
     })
+    // 魔数只能证明文件头，再用浏览器 FontFace 验证字体可以真正解码
+    try {
+      const face = new FontFace(BRAND_FONT_FAMILY, `url("${result.url}") format("woff2")`)
+      await face.load()
+      document.fonts.add(face)
+    } catch {
+      fontError.value = t('editors.theme.fontInvalidFile')
+      return
+    }
     themeRef.value.customFont = {
       name: file.name.replace(/\.woff2$/i, ''),
       url: result.url
@@ -279,6 +289,13 @@ function removeBrandFont() {
         <p v-if="brandFont" class="brand-font-current">
           <strong>{{ brandFont.name }}</strong>
           <span v-if="theme.font === 'custom'">{{ t('editors.theme.brandFontActive') }}</span>
+        </p>
+        <p
+          v-if="brandFont && theme.font === 'custom'"
+          class="brand-font-sample"
+          :style="{ fontFamily: FONTS.custom.stack }"
+        >
+          {{ t('editors.theme.fontSample') }}
         </p>
         <p v-if="fontError" class="upload-error">{{ fontError }}</p>
         <p class="field-hint">{{ t('editors.theme.brandFontHint') }}</p>
@@ -470,6 +487,16 @@ function removeBrandFont() {
 .brand-font-current span {
   font-size: 10px;
   color: var(--accent);
+}
+
+.brand-font-sample {
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--paper-2);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink);
 }
 
 .upload-error {
