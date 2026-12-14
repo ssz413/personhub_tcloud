@@ -81,9 +81,10 @@ export default defineEventHandler(async (event) => {
 
   await useStorage('uploads').setItemRaw(key, bytes)
 
-  // 留存授权审计记录，用于后续核对用户是否已确认获得字体授权
+  // 留存授权审计记录到 PROFILES KV（useStorage('profiles') 已在 nuxt.config 配置），
+  // 用于后续核对用户是否已确认获得字体授权；key 前缀与 profile:${username} 不冲突
   if (ext === 'woff2') {
-    await useStorage('profile').setItem(`fonts-auth:${user.username}:${crypto.randomUUID()}`, {
+    await useStorage('profiles').setItem(`fonts-auth:${user.username}:${crypto.randomUUID()}`, {
       username: user.username,
       fontName: file.filename,
       key,
