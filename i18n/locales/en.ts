@@ -595,7 +595,10 @@ const en: Messages = {
       uploading: 'Uploading…',
       removeFont: 'Remove',
       brandFontActive: 'Active',
-      brandFontHint: 'Applied automatically after upload. Only glyphs included in the font file are covered; missing characters fall back to system fonts. Publish to update the public page.',
+      brandFontHint:
+        'Please confirm you have the authorization / license to use this font before uploading, to avoid infringement. Applied automatically after upload. Only glyphs included in the font file are covered; missing characters fall back to system fonts. Publish to update the public page.',
+      fontAuthLabel: 'I confirm I have the authorization / license to use this font for public display',
+      fontAuthRequired: 'Please confirm font authorization before uploading',
       fontUploadFailed: 'Font upload failed, please retry',
       fontInvalidType: 'Only .woff2 font files are supported',
       fontInvalidFile: 'The browser could not decode this font. Please use a valid WOFF2 file',

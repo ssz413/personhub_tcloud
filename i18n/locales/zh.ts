@@ -532,7 +532,10 @@ const zh = {
       uploading: '上传中…',
       removeFont: '移除',
       brandFontActive: '已启用',
-      brandFontHint: '上传后自动启用。仅覆盖字体文件包含的字符，缺失字符回退系统字体；公开主页需发布后生效。',
+      brandFontHint:
+        '上传前请确认已获得该字体的授权/许可，避免侵权。上传后自动启用，仅覆盖字体文件包含的字符，缺失字符回退系统字体；公开主页需发布后生效。',
+      fontAuthLabel: '我确认已获得该字体的授权/许可，可用于公开展示',
+      fontAuthRequired: '请先确认字体授权后再上传',
       fontUploadFailed: '字体上传失败，请重试',
       fontInvalidType: '仅支持 .woff2 字体文件',
       fontInvalidFile: '字体无法被浏览器解码，请确认是有效的 WOFF2 文件',

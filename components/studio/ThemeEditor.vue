@@ -21,6 +21,8 @@ const brandFont = computed(() => themeRef.value.customFont)
 const cssLength = computed(() => themeRef.value.customCss?.length ?? 0)
 const fontUploading = ref(false)
 const fontError = ref('')
+// 用户必须先确认已获得字体授权，才能上传品牌字体（服务端会二次校验 x-font-auth 头）
+const fontAuthorized = ref(false)
 
 const colorFields = computed<{ key: 'primary' | 'accent' | 'text' | 'background'; label: string }[]>(() => [
   { key: 'primary', label: t('editors.theme.primary') },
@@ -87,6 +89,11 @@ async function onFontFile(event: Event) {
   if (!file) return
 
   fontError.value = ''
+  // 双保险：即便绕过禁用态，未确认授权也直接终止
+  if (!fontAuthorized.value) {
+    fontError.value = t('editors.theme.fontAuthRequired')
+    return
+  }
   if (!file.name.toLowerCase().endsWith('.woff2')) {
     fontError.value = t('editors.theme.fontInvalidType')
     return
@@ -102,7 +109,9 @@ async function onFontFile(event: Event) {
     form.append('file', file)
     const result = await $fetch<{ url: string }>('/api/uploads', {
       method: 'POST',
-      body: form
+      body: form,
+      // 携带授权确认头，服务端仅对 woff2 校验，图片上传不受影响
+      headers: { 'x-font-auth': '1' }
     })
     // 魔数只能证明文件头，再用浏览器 FontFace 验证字体可以真正解码
     try {
@@ -271,13 +280,20 @@ function removeBrandFont() {
         <span class="tpl-pro">{{ t('editors.theme.pro') }}</span>
       </label>
       <div class="brand-font">
+        <label class="font-consent">
+          <input type="checkbox" v-model="fontAuthorized" />
+          <span>{{ t('editors.theme.fontAuthLabel') }}</span>
+        </label>
         <div class="brand-font-row">
-          <label class="mini-btn upload-btn" :class="{ 'is-busy': fontUploading }">
+          <label
+            class="mini-btn upload-btn"
+            :class="{ 'is-busy': fontUploading, 'is-disabled': !fontAuthorized }"
+          >
             <input
               type="file"
               accept=".woff2,font/woff2"
               hidden
-              :disabled="fontUploading"
+              :disabled="fontUploading || !fontAuthorized"
               @change="onFontFile"
             />
             {{ fontUploading ? t('editors.theme.uploading') : t('editors.theme.uploadFont') }}
@@ -504,6 +520,28 @@ function removeBrandFont() {
   font-size: 10.5px;
   line-height: 1.5;
   color: var(--accent);
+}
+
+.font-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  cursor: pointer;
+  user-select: none;
+}
+
+.font-consent input {
+  margin-top: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.upload-btn.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .custom-css {

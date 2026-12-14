@@ -56,6 +56,11 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 415, statusMessage: '仅支持 JPG / PNG / WebP / GIF / AVIF / WOFF2' })
   }
 
+  // 品牌字体必须先在编辑器确认已获得授权，缺少授权头的请求直接拒绝
+  if (ext === 'woff2' && getHeader(event, 'x-font-auth') !== '1') {
+    throw createError({ statusCode: 400, statusMessage: '请先确认已获得该字体的授权' })
+  }
+
   const maxSize = ext === 'woff2' ? MAX_FONT_SIZE : MAX_IMAGE_SIZE
   if (file.data.length > maxSize) {
     throw createError({
@@ -75,6 +80,16 @@ export default defineEventHandler(async (event) => {
   const key = `${folder}/${user.username}/${now.getUTCFullYear()}/${month}/${crypto.randomUUID()}.${ext}`
 
   await useStorage('uploads').setItemRaw(key, bytes)
+
+  // 留存授权审计记录，用于后续核对用户是否已确认获得字体授权
+  if (ext === 'woff2') {
+    await useStorage('profile').setItem(`fonts-auth:${user.username}:${crypto.randomUUID()}`, {
+      username: user.username,
+      fontName: file.filename,
+      key,
+      agreedAt: new Date().toISOString()
+    })
+  }
 
   return {
     url: `/api/uploads/${key}`,
